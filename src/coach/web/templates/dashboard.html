@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ t("dashboard.title") }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t("dashboard.greeting", name=user.display_name) }}</h1>
+<p>{{ t("dashboard.placeholder") }}</p>
+{% endblock %}
