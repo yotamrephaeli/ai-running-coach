@@ -1,6 +1,8 @@
 """Application settings. Secrets are read only through this object."""
 
+from datetime import date
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr
@@ -21,6 +23,12 @@ class Settings(BaseSettings):
     signup_allowlist: str = ""
     session_ttl_days: int = 30
     cookie_secure: bool = True
+
+    garmin_personal_api_key: SecretStr | None = None
+    garmin_personal_user_email: str = ""
+    garmin_personal_key_expires_at: date | None = None
+    garmin_personal_base_url: str = "https://personal.connectapi.garmin.com"
+    fit_storage_dir: Path = Path("data/fit")
 
     @property
     def allowed_signup_emails(self) -> frozenset[str]:
