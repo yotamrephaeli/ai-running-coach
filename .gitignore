@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*token*.json
+
+# User data
+*.fit
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Editors / OS
+.claude/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
