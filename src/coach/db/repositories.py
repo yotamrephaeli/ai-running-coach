@@ -27,6 +27,10 @@ class UserScopedRepository[T: UserOwned]:
         stmt = select(self._model).where(self._model.user_id == self._user_id)
         return (await self._db.scalars(stmt)).all()
 
+    async def first(self, **filters: Any) -> T | None:
+        stmt = select(self._model).filter_by(**filters).filter_by(user_id=self._user_id)
+        return (await self._db.scalars(stmt)).first()
+
     async def add(self, **values: Any) -> T:
         # the bound user always wins over caller input
         item = self._model(**{**values, "user_id": self._user_id})

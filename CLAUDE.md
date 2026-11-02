@@ -53,6 +53,15 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - Never guess endpoints, payloads or auth flows. Implement only what official docs provided by the owner specify.
 - The Personal API is owner-only and pull-only. The Starter tier is push-only with no historical data.
 
+- Provider selection is in `services/garmin_sync.py`. `personal` works only for `GARMIN_PERSONAL_USER_EMAIL`; `mock` never runs with `APP_ENV=prod`.
+- Personal API facts:
+  - From the docs: endpoints from the Swagger; no refresh tokens; tokens last 24h; sleep and Body Battery ranges at most 31 days, stress at most 28 (we use 28).
+  - From a live call, undocumented: the token endpoint returns the JWT as `text/plain`; send it as `Authorization: Bearer`.
+- The Swagger lists no VO2max or training readiness endpoint.
+- We don't fetch nutrition, weight or menstrual cycle data; they aren't needed for coaching yet.
+- FIT: the SDK encoder silently drops subfield names like `duration_distance`. Write base fields with raw scaled values (`duration_value`, `custom_target_value_low`). Always test with an encode-decode round trip. HR targets are bpm + 100.
+- Never print Garmin values during debugging; report counts and field names only.
+
 ## Coach rules
 - Hebrew persona: warm, direct, evidence-based, never generic; correct gender and name.
 - Ground advice in the athlete's data and goals; ask rather than guess.
