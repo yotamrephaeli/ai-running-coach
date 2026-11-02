@@ -1,0 +1,85 @@
+msgid ""
+msgstr ""
+"Language: he\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "app.name"
+msgstr "מאמן ריצה AI"
+
+msgid "nav.dashboard"
+msgstr "דשבורד"
+
+msgid "nav.logout"
+msgstr "התנתקות"
+
+msgid "auth.email"
+msgstr "אימייל"
+
+msgid "auth.password"
+msgstr "סיסמה"
+
+msgid "auth.password_hint"
+msgstr "לפחות 10 תווים"
+
+msgid "auth.display_name"
+msgstr "שם פרטי"
+
+msgid "auth.login.title"
+msgstr "התחברות"
+
+msgid "auth.login.submit"
+msgstr "התחברות"
+
+msgid "auth.login.no_account"
+msgstr "עדיין אין לך חשבון?"
+
+msgid "auth.signup.title"
+msgstr "הרשמה"
+
+msgid "auth.signup.submit"
+msgstr "יצירת חשבון"
+
+msgid "auth.signup.has_account"
+msgstr "כבר יש לך חשבון?"
+
+msgid "auth.signup.invite_note"
+msgstr "ההרשמה כרגע בהזמנה בלבד."
+
+msgid "auth.signup.consent"
+msgstr "אני מסכים/ה שנתוני האימון והבריאות שלי יישלחו לספק הבינה המלאכותית (Anthropic) לצורך האימון האישי."
+
+msgid "error.invalid_login"
+msgstr "האימייל או הסיסמה שגויים."
+
+msgid "error.signup_not_allowed"
+msgstr "לא ניתן להירשם עם האימייל הזה."
+
+msgid "error.invalid_email"
+msgstr "כתובת האימייל אינה תקינה."
+
+msgid "error.weak_password"
+msgstr "הסיסמה קצרה מדי. נדרשים לפחות 10 תווים."
+
+msgid "error.name_required"
+msgstr "יש למלא שם."
+
+msgid "error.consent_required"
+msgstr "כדי להשתמש במאמן יש לאשר את שליחת הנתונים."
+
+msgid "error.forbidden"
+msgstr "הפעולה נחסמה. יש לרענן את הדף ולנסות שוב."
+
+msgid "error.not_found"
+msgstr "הדף לא נמצא."
+
+msgid "error.generic"
+msgstr "משהו השתבש. נסו שוב בעוד רגע."
+
+msgid "dashboard.title"
+msgstr "דשבורד"
+
+msgid "dashboard.greeting"
+msgstr "שלום, {name}"
+
+msgid "dashboard.placeholder"
+msgstr "המאמן, היעדים ולוח האימונים יופיעו כאן בקרוב."

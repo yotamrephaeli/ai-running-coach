@@ -1,0 +1,60 @@
+# AI Running Coach (מאמן ריצה AI)
+
+Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives in phases; each phase is one branch and one PR, merged only after the owner approves.
+
+## Commands
+- Install: `uv sync`
+- Run all: `docker compose up --build`
+- Run app locally: `uv run uvicorn --factory coach.main:create_app --reload`
+- Test: `uv run pytest` (coverage: add `--cov`)
+- Lint: `uv run ruff check . && uv run ruff format --check .`
+- Types: `uv run mypy`
+- Migrate: `uv run alembic upgrade head`
+- New migration: `uv run alembic revision --autogenerate -m "..."`
+
+## Architecture
+- `api/web → services → domain + db repositories + integrations + ai`
+- `domain/` is pure logic with no I/O.
+- `services/` holds use cases shared by routers, LLM tools and workers.
+- User-owned models inherit `UserOwned` and are read via `UserScopedRepository`, bound to a `user_id`. `AccountRepository` is only for pre-login lookups.
+- Tests use SQLite; CI also runs migrations on real PostgreSQL 16.
+
+## Conventions and defaults
+- Python 3.12, uv, ruff, mypy strict.
+- Text lives in `src/coach/web/locales/he.po`, read by Babel at startup, with no compile step. Templates use `t("key")`. No Hebrew literals in templates (a test enforces this).
+- Mixed-direction values use the `ltr` Jinja filter (`<bdi dir="ltr">`).
+- Bootstrap RTL, HTMX and Heebo are self-hosted in `web/static`. No third-party CDN at runtime; the CSP is `self`-only, so no inline scripts or styles.
+- Sessions: opaque cookie; only its SHA-256 is stored.
+- CSRF: per-session token. Before login, a double-submit cookie. Forms use a hidden `csrf_token`; HTMX sends `X-CSRF-Token`.
+- Passwords: argon2. Encryption at rest: `MultiFernet`, first key encrypts.
+- Registration is invite-only through `SIGNUP_ALLOWLIST`.
+- Jobs: ARQ via `coach.workers.queue.enqueue`, so the backend can be swapped. ARQ's maintenance status has not been verified.
+- Deployment target: decided in Phase 6; stay container-portable.
+
+## Security rules (non-negotiable)
+- Never ask for API keys, passwords or tokens in chat. The owner writes `.env`.
+- Never read, print, cat, grep or log `.env` or any secrets file. Reference variable names only.
+- Secrets load only through `Settings`, never hard-coded or in logs and errors.
+- Garmin tokens and per-user credentials are encrypted at rest.
+- `.env.example` lists every variable. Keep it current.
+- Do not log prompts, tool payloads or health data in plaintext.
+- Athlete data reaches the LLM provider only after recorded consent (`users.ai_data_consent_at`).
+
+## Garmin rules
+- No unofficial libraries (garth, python-garminconnect, scraping, headless login).
+- Never guess endpoints, payloads or auth flows. Implement only what official docs provided by the owner specify.
+- The Personal API is owner-only and pull-only. The Starter tier is push-only with no historical data.
+
+## Coach rules
+- Hebrew persona: warm, direct, evidence-based, never generic; correct gender and name.
+- Ground advice in the athlete's data and goals; ask rather than guess.
+- About 80/20 intensity; flag weekly increase over about 10% or ACWR over 1.3; periodize base, build, peak, taper; recovery weeks; consider Israeli heat.
+- Adapt after fatigue, illness or missed sessions, and explain why.
+- Not a doctor. Chest pain, fainting, severe or persistent pain, disordered eating or overtraining signs: pause training advice and refer to a medical professional. No medication advice.
+- All calculation lives in `domain/`. The LLM calls tools and never does arithmetic or invents numbers.
+- Tools validate with Pydantic, enforce the user scope server-side, and log each call. `deliver_workout` requires explicit confirmation in chat.
+
+## Working rules
+- Tests with every feature; run before each commit; keep CI green.
+- Small commits. Verify external facts or ask; don't guess.
+- End each phase with a Hebrew report: what was built, how to run it, what's missing, decisions needed.

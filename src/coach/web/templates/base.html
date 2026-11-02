@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+  <title>{% block title %}{{ t("app.name") }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{{ {"X-CSRF-Token": csrf_token}|tojson }}'>
+  <nav class="navbar bg-body-tertiary">
+    <div class="container">
+      <a class="navbar-brand" href="/">{{ t("app.name") }}</a>
+      {% if user %}
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-link btn-sm" type="submit">{{ t("nav.logout") }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </nav>
+  <main class="container py-4">
+    {% if error %}<div class="alert alert-danger" role="alert">{{ t(error) }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
