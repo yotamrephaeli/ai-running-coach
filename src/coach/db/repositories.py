@@ -31,6 +31,12 @@ class UserScopedRepository[T: UserOwned]:
         stmt = select(self._model).filter_by(**filters).filter_by(user_id=self._user_id)
         return (await self._db.scalars(stmt)).first()
 
+    async def where(self, *conditions: Any, order_by: Any = None) -> Sequence[T]:
+        stmt = select(self._model).where(self._model.user_id == self._user_id, *conditions)
+        if order_by is not None:
+            stmt = stmt.order_by(order_by)
+        return (await self._db.scalars(stmt)).all()
+
     async def add(self, **values: Any) -> T:
         # the bound user always wins over caller input
         item = self._model(**{**values, "user_id": self._user_id})
