@@ -7,7 +7,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md alembic.ini ./
 COPY src ./src
 COPY migrations ./migrations
-RUN uv sync --frozen --no-dev && chown -R coach /app
+COPY scripts ./scripts
+RUN uv sync --frozen --no-dev && mkdir -p /app/data && chown -R coach /app
 
 USER coach
 ENV PATH="/app/.venv/bin:$PATH"
