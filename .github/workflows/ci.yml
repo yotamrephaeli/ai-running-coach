@@ -20,7 +20,7 @@ jobs:
       - name: Type-check
         run: uv run mypy
       - name: Test
-        run: uv run pytest --cov
+        run: uv run pytest --cov=coach.domain --cov-fail-under=80
 
   migrations:
     runs-on: ubuntu-latest

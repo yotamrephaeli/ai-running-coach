@@ -31,6 +31,14 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - Jobs: ARQ via `coach.workers.queue.enqueue`, so the backend can be swapped. ARQ's maintenance status has not been verified.
 - Deployment target: decided in Phase 6; stay container-portable.
 
+## Domain logic
+- `physiology.py`: VDOT uses the Daniels-Gilbert formulas; tests check against Daniels' tables. HR zones: Karvonen and Friel LTHR. Load: Banister TRIMP and rolling 7/28-day ACWR.
+- `heat_slowdown_percent` is a project heuristic, not a published formula.
+- `workouts.py`: Pydantic models that serialize to `planned_workouts.steps`. Each step ends by distance or time, never both.
+- `planning.py`: `generate_plan` is deterministic. Weeks run Sunday to Saturday; weekday 0 is Sunday. Plans start on the next Sunday. Failures raise `PlanError` with a stable `code` for translation.
+- Volume rule: at most 10% above the highest earlier non-recovery week, every 4th week at 80%. A test checks this across 320 athlete profiles. Easy runs absorb the remainder, so they aren't rounded to neat distances.
+- CI fails if coverage of `coach.domain` drops below 80%.
+
 ## Security rules (non-negotiable)
 - Never ask for API keys, passwords or tokens in chat. The owner writes `.env`.
 - Never read, print, cat, grep or log `.env` or any secrets file. Reference variable names only.
