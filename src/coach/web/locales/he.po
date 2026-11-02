@@ -75,6 +75,63 @@ msgstr "הדף לא נמצא."
 msgid "error.generic"
 msgstr "משהו השתבש. נסו שוב בעוד רגע."
 
+msgid "nav.chat"
+msgstr "המאמן"
+
+msgid "chat.title"
+msgstr "צ'אט עם המאמן"
+
+msgid "chat.welcome"
+msgstr "היי {name}, אני המאמן שלך. ספר/י לי קצת על הריצה שלך: כמה את/ה רץ/ה היום, ולאיזה יעד את/ה מכוון/ת?"
+
+msgid "chat.placeholder"
+msgstr "כתבו למאמן..."
+
+msgid "chat.send"
+msgstr "שליחה"
+
+msgid "chat.thinking"
+msgstr "המאמן חושב..."
+
+msgid "chat.safety_notice"
+msgstr "אני מאמן, לא רופא. אם יש לך תסמין מדאיג, כדאי לפנות לגורם רפואי. במצב חירום: מד\"א 101."
+
+msgid "chat.error.consent"
+msgstr "כדי לשוחח עם המאמן יש לאשר שליחת נתונים."
+
+msgid "chat.error.not_configured"
+msgstr "המאמן עדיין לא מוגדר."
+
+msgid "chat.error.length"
+msgstr "ההודעה ריקה או ארוכה מדי."
+
+msgid "chat.error.limit"
+msgstr "הגעת למכסת ההודעות להיום. נמשיך מחר."
+
+msgid "chat.error.llm"
+msgstr "המאמן לא זמין כרגע. נסו שוב בעוד רגע."
+
+msgid "chat.error.refusal"
+msgstr "אני לא יכול לעזור בזה. אפשר לשאול אותי על האימונים שלך."
+
+msgid "chat.error.too_long"
+msgstr "הבקשה מורכבת מדי. נסו לפרק אותה לשאלה אחת."
+
+msgid "workout.easy"
+msgstr "ריצה קלה"
+
+msgid "workout.long"
+msgstr "ריצה ארוכה"
+
+msgid "workout.tempo"
+msgstr "טמפו"
+
+msgid "workout.intervals"
+msgstr "אינטרוולים"
+
+msgid "workout.race"
+msgstr "תחרות"
+
 msgid "dashboard.title"
 msgstr "דשבורד"
 

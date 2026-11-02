@@ -38,3 +38,57 @@
   max-width: 420px;
   margin-inline: auto;
 }
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  height: calc(100dvh - 56px);
+  padding-block: 0.75rem;
+}
+
+.chat-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block-end: 0.5rem;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  white-space: pre-wrap;
+}
+
+.bubble-user {
+  align-self: flex-start;
+  background: var(--bs-primary);
+  color: #fff;
+}
+
+.bubble-assistant {
+  align-self: flex-end;
+  background: var(--bs-tertiary-bg);
+}
+
+.bubble-error {
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.chat-form textarea {
+  resize: none;
+  font-size: 1rem; /* below 16px, iOS zooms in on focus */
+}
