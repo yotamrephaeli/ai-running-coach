@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     garmin_personal_base_url: str = "https://personal.connectapi.garmin.com"
     fit_storage_dir: Path = Path("data/fit")
 
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-opus-5-5"
+    llm_effort: Literal["low", "medium", "high"] = "medium"
+    llm_max_output_tokens: int = 4096
+    llm_max_tool_rounds: int = 8
+    llm_context_messages: int = 30
+    llm_daily_message_limit: int = 100
+    chat_max_message_chars: int = 4000
+
     @property
     def allowed_signup_emails(self) -> frozenset[str]:
         return frozenset(
