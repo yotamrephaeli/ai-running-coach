@@ -1,0 +1,8 @@
+.env
+.env.*
+.git
+.venv
+tests
+**/__pycache__
+*.fit
+*.sqlite
