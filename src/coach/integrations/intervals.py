@@ -137,6 +137,9 @@ class IntervalsClient:
             "name": WATCH_NAMES[workout.kind],
             "description": f"{title}\n\n{workout_to_text(workout)}",
             "indoor": False,
+            # Without this, an athlete with no threshold pace set gets steps with no target
+            # on the watch, even though intervals.icu parsed the paces (found 2026-11-16).
+            "target": "PACE",
             "external_id": external_id,
         }
 

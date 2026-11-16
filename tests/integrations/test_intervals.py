@@ -93,6 +93,7 @@ async def test_create_sends_a_dated_workout_event_with_basic_auth():
     assert body["start_date_local"] == "2026-11-17T00:00:00"
     assert body["name"] == "Easy Run"
     assert body["external_id"] == "coach-1"
+    assert body["target"] == "PACE"  # otherwise the watch can get steps without targets
     assert body["description"].startswith("ריצה קלה\n\n- 5km ")
 
 
