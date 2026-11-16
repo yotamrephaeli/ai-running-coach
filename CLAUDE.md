@@ -62,6 +62,16 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - FIT: the SDK encoder silently drops subfield names like `duration_distance`. Write base fields with raw scaled values (`duration_value`, `custom_target_value_low`). Always test with an encode-decode round trip. HR targets are bpm + 100.
 - Never print Garmin values during debugging; report counts and field names only.
 
+## AI layer
+- `ai/llm_client.py` is the only module that calls Anthropic. Default model `claude-opus-5-5`, set with `ANTHROPIC_MODEL`. `fallbacks: "default"` is on, so a refused request reruns server-side.
+- Cached prefix: tools, then `prompts/system_he.md`. Per-request context (date, name, facts, summary) goes in a later system block, so never add volatile text to the stable prompt.
+- History stores text only. Tool and thinking blocks live only within one turn; tool calls go to `audit_log` as name and outcome, never arguments.
+- Tools take identity only from `ToolContext`; `_activity_view` is a fixed field list, so raw Garmin data never reaches the model.
+- `deliver_workout` is two steps across two athlete messages, enforced in code: a matching `is_confirmation` and a workout already `awaiting_confirmation` when the turn began.
+- `ai/safety.py` is a deterministic backstop. A red flag always shows a fixed notice and adds an instruction, whatever the model does.
+- Limits: `LLM_MAX_OUTPUT_TOKENS`, `LLM_MAX_TOOL_ROUNDS`, `LLM_DAILY_MESSAGE_LIMIT`, `CHAT_MAX_MESSAGE_CHARS`. Cost per call is in `llm_usage`.
+- Tests use `tests/ai/fakes.py`. A test with the real API costs money, so run it deliberately.
+
 ## Coach rules
 - Hebrew persona: warm, direct, evidence-based, never generic; correct gender and name.
 - Ground advice in the athlete's data and goals; ask rather than guess.

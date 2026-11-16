@@ -187,6 +187,7 @@ class ChatMessage(UserOwned, Base):
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("chat_conversations.id", ondelete="CASCADE"), index=True
     )
+    seq: Mapped[int] = mapped_column(Integer)
     role: Mapped[str] = mapped_column(String(16))
     content: Mapped[list[Any]] = mapped_column(default=list)
 
@@ -198,7 +199,7 @@ class ConversationSummary(UserOwned, Base):
         Uuid, ForeignKey("chat_conversations.id", ondelete="CASCADE"), unique=True
     )
     summary: Mapped[str] = mapped_column(Text, default="")
-    through_message_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    through_seq: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class CoachMemory(UserOwned, Base):

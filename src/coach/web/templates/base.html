@@ -14,14 +14,17 @@
     <div class="container">
       <a class="navbar-brand" href="/">{{ t("app.name") }}</a>
       {% if user %}
-      <form method="post" action="/logout">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="btn btn-link btn-sm" type="submit">{{ t("nav.logout") }}</button>
-      </form>
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="/chat">{{ t("nav.chat") }}</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-link btn-sm" type="submit">{{ t("nav.logout") }}</button>
+        </form>
+      </div>
       {% endif %}
     </div>
   </nav>
-  <main class="container py-4">
+  <main class="container py-4 {% block main_class %}{% endblock %}">
     {% if error %}<div class="alert alert-danger" role="alert">{{ t(error) }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>

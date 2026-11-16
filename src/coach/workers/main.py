@@ -66,7 +66,8 @@ async def sync_all_garmin(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     functions = (sync_garmin_user,)
-    cron_jobs = (cron(sync_all_garmin, hour={0, 6, 12, 18}, minute=15),)
+    # Also at startup: on a home PC the worker is often off, so it must catch up when it starts.
+    cron_jobs = (cron(sync_all_garmin, hour={0, 6, 12, 18}, minute=15, run_at_startup=True),)
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = redis_settings(get_settings())

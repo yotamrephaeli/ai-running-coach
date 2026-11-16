@@ -9,9 +9,11 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
+from coach.ai.llm_client import AnthropicLLMClient
 from coach.core.config import Settings, get_settings
 from coach.core.logging import configure_logging
 from coach.db.session import create_engine, create_sessionmaker
+from coach.web.chat import router as chat_router
 from coach.web.routes import router
 from coach.web.templating import render
 
@@ -41,7 +43,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.sessionmaker = create_sessionmaker(engine)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web/static"), "static")
+    app.state.llm = AnthropicLLMClient(settings) if settings.anthropic_api_key else None
     app.include_router(router)
+    app.include_router(chat_router)
 
     @app.middleware("http")
     async def security_headers(
