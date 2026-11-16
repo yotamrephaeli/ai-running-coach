@@ -9,6 +9,7 @@
 
 {% if flash %}<div class="alert alert-info">{{ t("calendar.flash." ~ flash) }}</div>{% endif %}
 
+<div class="week-grid">
 {% for day in days %}
 <section class="day {% if day.is_today %}day-today{% endif %}">
   <div class="day-head">
@@ -41,6 +42,7 @@
   {% if not day.workouts and not day.done %}<div class="rest">{{ t("calendar.rest") }}</div>{% endif %}
 </section>
 {% endfor %}
+</div>
 
 <p class="mt-3"><a href="/watch-help">{{ t("calendar.watch_help") }}</a></p>
 {% endblock %}

@@ -29,6 +29,8 @@
   </div>
 </section>
 
+<div class="dash-columns">
+<div>
 <section class="card-section">
   <div class="section-head">
     <h2>{{ t("dashboard.next_workouts") }}</h2>
@@ -61,6 +63,7 @@
   {% endfor %}
 </section>
 {% endif %}
+</div>
 
 <section class="card-section">
   <h2>{{ t("dashboard.recent_runs") }}</h2>
@@ -75,6 +78,7 @@
   <p class="text-secondary">{{ t("dashboard.no_runs") }}</p>
   {% endfor %}
 </section>
+</div>
 
 <a class="btn btn-primary w-100 my-3" href="/chat">{{ t("chat.title") }}</a>
 {% endblock %}
