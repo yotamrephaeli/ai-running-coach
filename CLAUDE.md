@@ -62,6 +62,18 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - FIT: the SDK encoder silently drops subfield names like `duration_distance`. Write base fields with raw scaled values (`duration_value`, `custom_target_value_low`). Always test with an encode-decode round trip. HR targets are bpm + 100.
 - Never print Garmin values during debugging; report counts and field names only.
 
+## Workout delivery
+- Order (`choose_delivery`): Garmin Training API (not yet available), then intervals.icu, then FIT download for USB.
+- `integrations/intervals.py` only sends workouts. Never read Garmin-sourced data through it; Garmin's terms are expected to block that.
+- Facts verified live on 2026-11-16:
+  - Basic auth `API_KEY:<key>`; `POST /athlete/{id}/events` with category `WORKOUT`, type `Run`, `start_date_local` `YYYY-MM-DDT00:00:00`.
+  - Steps go as text in `description` with absolute `/km Pace` targets, which reach the watch as real paces.
+  - Uploading a FIT file instead gives %pace, which Garmin shows as percentages.
+- Text syntax: `400mtr` for meters, since a bare `m` means minutes. Absolute bpm and open steps are undocumented, so those workouts raise `UnsupportedWorkoutError` and fall back to FIT.
+- The personal intervals.icu key serves only `INTERVALS_USER_EMAIL`, which defaults to the Garmin owner. Resending a workout PUTs to `remote_event_id`.
+- In the calendar, pressing "send to watch" is the athlete's explicit confirmation. In chat, `deliver_workout` keeps its two-message rule.
+- Weekly review: a Sunday cron writes deterministic metrics to `weekly_reviews`, with no LLM cost. The coach sees the latest review in its context block.
+
 ## AI layer
 - `ai/llm_client.py` is the only module that calls Anthropic. Default model `claude-opus-5-5`, set with `ANTHROPIC_MODEL`. `fallbacks: "default"` is on, so a refused request reruns server-side.
 - Cached prefix: tools, then `prompts/system_he.md`. Per-request context (date, name, facts, summary) goes in a later system block, so never add volatile text to the stable prompt.
