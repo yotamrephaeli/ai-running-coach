@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
 from coach.core.security import new_token
-from coach.web.bidi import isolate_numbers
+from coach.web.bidi import display_text
 from coach.web.deps import ANON_CSRF_COOKIE, Auth
 from coach.web.i18n import format_day, t
 
@@ -24,7 +24,7 @@ def ltr(value: object) -> Markup:
 
 
 templates.env.filters["ltr"] = ltr
-templates.env.filters["bidi"] = isolate_numbers
+templates.env.filters["bidi"] = display_text
 
 
 def render(

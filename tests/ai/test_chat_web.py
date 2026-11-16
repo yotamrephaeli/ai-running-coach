@@ -4,7 +4,7 @@ import re
 import pytest
 from httpx import AsyncClient
 
-from coach.web.bidi import isolate_numbers
+from coach.web.bidi import display_text, isolate_numbers
 from tests.ai.fakes import FakeLLM, text_turn
 from tests.conftest import ALLOWED_A, ALLOWED_B, PASSWORD
 from tests.test_auth import csrf_from
@@ -88,6 +88,11 @@ async def test_new_chat_shows_personal_welcome(client: AsyncClient):
 )
 def test_numbers_are_bidi_isolated(text, expected):
     assert isolate_numbers(text) == expected
+
+
+def test_bold_markers_are_removed_for_display():
+    assert display_text('**נפח יציב:** 40 ק"מ') == 'נפח יציב: ⁦40⁩ ק"מ'
+    assert display_text("2 * 3") == "⁦2⁩ * ⁦3⁩"
 
 
 def test_js_and_python_share_the_number_pattern():

@@ -6,9 +6,10 @@
   const input = document.getElementById("chat-input");
   const button = form.querySelector("button");
 
-  // Same pattern as coach.web.bidi: keeps paces and times readable in Hebrew text.
+  // Same patterns as coach.web.bidi: readable numbers, no stray bold markers.
   const NUMBERS = /\d+(?:[:.,/-]\d+)*/g;
-  const isolate = (text) => text.replace(NUMBERS, "⁦$&⁩");
+  const BOLD = /\*\*([\s\S]+?)\*\*/g;
+  const isolate = (text) => text.replace(BOLD, "$1").replace(NUMBERS, "⁦$&⁩");
 
   const addBubble = (role, text) => {
     const bubble = document.createElement("div");
