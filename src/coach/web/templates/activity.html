@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t("activity.title") }}{% endblock %}
+{% block content %}
+<a class="muted" href="/dashboard">{{ t("activity.back") }}</a>
+<h1 class="page-title mt-2">{{ t("activity.run") }} · {{ activity.started_at.date()|hebrew_date }}</h1>
+
+<section class="stat-grid stat-grid-run">
+  <div class="stat"><div class="stat-label">{{ t("activity.distance") }}</div><div class="stat-value">{{ km|ltr }}<small>{{ t("unit.km_short") }}</small></div></div>
+  <div class="stat"><div class="stat-label">{{ t("activity.time") }}</div><div class="stat-value">{{ (duration or "-")|ltr }}</div></div>
+  <div class="stat"><div class="stat-label">{{ t("activity.pace") }}</div><div class="stat-value">{{ (pace or "-")|ltr }}<small>{{ t("unit.per_km") }}</small></div></div>
+  <div class="stat"><div class="stat-label">{{ t("activity.hr") }}</div><div class="stat-value">{{ (activity.avg_hr or "-")|ltr }}</div><div class="stat-sub">{{ t("activity.max_hr", hr=(analysis.max_hr or activity.max_hr or "-")|string)|bidi }}</div></div>
+{% if analysis.has_detail %}
+  <div class="stat"><div class="stat-label">{{ t("activity.elevation") }}</div><div class="stat-value">{{ (analysis.elevation_gain if analysis.elevation_gain is not none else "-")|ltr }}<small>{{ t("unit.meters_short") }}</small></div></div>
+  <div class="stat"><div class="stat-label">{{ t("activity.cadence") }}</div><div class="stat-value">{{ (analysis.avg_cadence or "-")|ltr }}<small>{{ t("unit.spm") }}</small></div></div>
+{% endif %}
+</section>
+
+<a class="btn btn-primary w-100 mb-3" href="/chat?activity={{ activity.id }}">{{ t("activity.ask_coach") }}</a>
+
+{% if analysis.has_detail %}
+<div class="dash-columns">
+<section class="card-section">
+  <h2>{{ t("activity.splits") }}</h2>
+  <table class="splits">
+    <thead><tr><th>{{ t("activity.split_km") }}</th><th>{{ t("activity.pace") }}</th><th class="split-bar-col"></th><th>{{ t("activity.hr_short") }}</th><th>{{ t("activity.gain_short") }}</th></tr></thead>
+    <tbody>
+      {% for s in splits %}
+      <tr{% if s.is_fastest %} class="fastest"{% endif %}>
+        <td>{{ s.number if s.km >= 1 else s.km }}</td>
+        <td class="num">{{ s.pace|ltr }}</td>
+        <td class="split-bar-col"><svg class="split-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="{{ 100 - s.bar }}" y="0" width="{{ s.bar }}" height="8" rx="2"/></svg></td>
+        <td class="num">{{ (s.hr or "-")|ltr }}</td>
+        <td class="num">{{ s.gain|ltr }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div>
+{% if hr_chart %}
+<section class="card-section">
+  <h2 id="hr-chart-title">{{ t("activity.hr_chart") }}</h2>
+  <svg class="weekly-chart line-chart" viewBox="0 0 {{ hr_chart.width }} {{ hr_chart.height }}" role="img" aria-labelledby="hr-chart-title">
+    {% for tick in hr_chart.ticks %}
+    <line x1="{{ hr_chart.plot_left }}" x2="{{ hr_chart.plot_right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" class="grid{% if loop.first %} baseline{% endif %}"/>
+    <text x="{{ hr_chart.plot_left - 6 }}" y="{{ tick.y + 4 }}" class="tick" text-anchor="end">{{ tick.value }}</text>
+    {% endfor %}
+    <polygon points="{{ hr_chart.area }}" class="area"/>
+    <polyline points="{{ hr_chart.points }}" class="line"/>
+    {% for x, label in hr_chart.x_ticks %}<text x="{{ x }}" y="{{ hr_chart.height - 8 }}" class="week" text-anchor="middle">{{ label }}</text>{% endfor %}
+  </svg>
+  <div class="muted small">{{ t("activity.hr_chart_axis") }}</div>
+</section>
+{% endif %}
+
+<section class="card-section">
+  <h2>{{ t("activity.zones") }}</h2>
+  {% for z in zones %}
+  <div class="zone-row">
+    <span class="zone-name">Z{{ z.number }} <span class="muted">{{ z.range|ltr }}</span></span>
+    <svg class="zone-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" x="0" y="0" width="100" height="10" rx="3"/><rect class="fill z{{ z.number }}" x="{{ 100 - z.share }}" y="0" width="{{ z.share }}" height="10" rx="3"/></svg>
+    <span class="num">{{ t("activity.zone_minutes", minutes=z.minutes|string, share=z.share|string)|bidi }}</span>
+  </div>
+  {% else %}
+  <p class="muted mb-0">{{ t("activity.zones_need_hr") }} <a href="/settings">{{ t("nav.settings") }}</a></p>
+  {% endfor %}
+</section>
+</div>
+</div>
+{% else %}
+<section class="card-section"><p class="muted mb-0">{{ t("activity.no_detail") }}</p></section>
+{% endif %}
+{% endblock %}

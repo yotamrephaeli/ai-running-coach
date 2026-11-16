@@ -58,7 +58,7 @@
   </article>
   {% endfor %}
   {% for a in selected.done %}
-  <div class="done-row">{{ t("calendar.done", km=a.km|string, duration=a.duration or "")|bidi }}</div>
+  <a class="done-row d-block" href="/activities/{{ a.id }}">{{ t("calendar.done", km=a.km|string, duration=a.duration or "")|bidi }} · {{ t("calendar.analyze") }}</a>
   {% endfor %}
   {% if not selected.workouts and not selected.done %}<div class="rest">{{ t("calendar.rest") }}</div>{% endif %}
 </section>

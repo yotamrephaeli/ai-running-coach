@@ -80,6 +80,36 @@ async def test_dashboard_with_data(client: AsyncClient, db, tmp_path):
     assert "עדיין אין תוכנית" not in html
 
 
+async def test_activity_page_is_linked_and_scoped(client: AsyncClient, db, tmp_path):
+    from coach.db.models import Activity, GarminConnection
+    from coach.integrations.garmin.mock import MockGarminProvider
+    from coach.services.garmin_sync import sync_user
+
+    await login(client)
+    owner = await user_by_email(db, ALLOWED_A)
+    connection = await UserScopedRepository(db, GarminConnection, owner.id).add(
+        provider_type="mock"
+    )
+    await db.commit()
+    await sync_user(db, MockGarminProvider(), connection, tmp_path, datetime.now(UTC).date())
+    newest = (
+        select(Activity).where(Activity.user_id == owner.id).order_by(Activity.started_at.desc())
+    )
+    run = (await db.scalars(newest)).first()
+
+    assert f"/activities/{run.id}" in (await client.get("/dashboard")).text
+    html = (await client.get(f"/activities/{run.id}")).text
+    assert "ניתוח ריצה" in html
+    assert "אין קובץ מפורט" in html  # mock runs have no FIT file
+    chat = (await client.get(f"/chat?activity={run.id}")).text
+    assert "תנתח לי את הריצה" in chat
+
+    client.cookies.clear()
+    await login(client, ALLOWED_B)
+    assert (await client.get(f"/activities/{run.id}")).status_code == 404
+    assert "תנתח לי את הריצה" not in (await client.get(f"/chat?activity={run.id}")).text
+
+
 async def test_calendar_shows_the_week_with_workout_steps(client: AsyncClient, db):
     await login(client)
     user = await user_by_email(db, ALLOWED_A)

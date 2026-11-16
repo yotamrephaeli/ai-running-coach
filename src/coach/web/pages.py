@@ -23,8 +23,9 @@ from coach.db.repositories import UserScopedRepository
 from coach.domain.physiology import format_duration, format_pace
 from coach.domain.planning import week_start
 from coach.domain.workouts import Workout
-from coach.services import delivery, review, training
+from coach.services import delivery, review, run_analysis, training
 from coach.services.garmin_sync import key_expires_soon
+from coach.web.charts import line_chart, weekly_chart
 from coach.web.deps import Auth, get_db, require_auth, verify_csrf
 from coach.web.templating import render
 from coach.web.workout_view import summarize
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+CHART_WEEKS = 12
 RACE_TYPES = ("5k", "10k", "half", "marathon", "other")
 PRIORITIES = ("A", "B", "C")
 WEEKDAYS = range(7)
@@ -70,8 +72,11 @@ async def dashboard(
     user_id = auth.user.id
     profile = await training.get_profile(db, user_id)
     today = _today(profile)
-    activities = await training.recent_activities(db, user_id, today, training.LOAD_WINDOW_DAYS)
+    history = await training.recent_activities(db, user_id, today, CHART_WEEKS * 7)
+    load_since = today - timedelta(days=training.LOAD_WINDOW_DAYS)
+    activities = [a for a in history if a.started_at.date() >= load_since]
     load = training.training_load(activities, profile, today)
+    weeks = training.weekly_km(history, today, CHART_WEEKS)
     plan = await training.active_plan(db, user_id)
     upcoming: list[dict[str, Any]] = []
     if plan is not None:
@@ -87,10 +92,15 @@ async def dashboard(
     settings: Settings = request.app.state.settings
     context = {
         "load": load,
+        "chart": weekly_chart(weeks),
+        # The tiles use the same Sunday-to-Saturday weeks as the chart.
+        "this_week_km": weeks[-1][1],
+        "last_week_km": weeks[-2][1],
         "upcoming": upcoming,
         "health": latest_health,
         "recent_runs": [
             {
+                "id": a.id,
                 "date": a.started_at.date(),
                 "km": round((a.distance_meters or 0) / 1000, 1),
                 "pace": format_pace(a.duration_seconds / (a.distance_meters / 1000))
@@ -120,6 +130,7 @@ def _add_months(day: date, months: int) -> date:
 
 def _done_view(activity: Activity) -> dict[str, Any]:
     return {
+        "id": activity.id,
         "sport": activity.sport,
         "km": round((activity.distance_meters or 0) / 1000, 1),
         "duration": format_duration(activity.duration_seconds)
@@ -215,6 +226,58 @@ async def download_workout(
     filename, data = delivery.fit_file(row)
     headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
     return Response(data, media_type="application/vnd.ant.fit", headers=headers)
+
+
+@router.get("/activities/{activity_id}", response_class=HTMLResponse)
+async def activity_page(
+    request: Request,
+    activity_id: uuid.UUID,
+    auth: Auth = Depends(require_auth),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    activity = await UserScopedRepository(db, Activity, auth.user.id).get(activity_id)
+    if activity is None:
+        raise HTTPException(404)
+    profile = await training.get_profile(db, auth.user.id)
+    await db.commit()
+    analysis = run_analysis.analyze(activity, profile)
+    km = (activity.distance_meters or 0) / 1000
+    seconds = activity.duration_seconds
+    paces = [s.pace for s in analysis.splits if s.meters >= run_analysis.SPLIT_METERS]
+    fastest = min(paces) if paces else None
+    slowest = max(paces) if paces else None
+    splits = [
+        {
+            "number": s.number,
+            "km": round(s.meters / 1000, 2),
+            "pace": format_pace(s.pace),
+            "hr": s.avg_hr,
+            "gain": round(s.elevation_gain),
+            # Bar length shows speed: the fastest full km fills the track.
+            "bar": round(100 * fastest / s.pace) if fastest else 0,
+            "is_fastest": s.pace == fastest and fastest != slowest,
+        }
+        for s in analysis.splits
+    ]
+    context = {
+        "activity": activity,
+        "km": round(km, 2),
+        "duration": format_duration(seconds) if seconds else None,
+        "pace": format_pace(seconds / km) if seconds and km else None,
+        "analysis": analysis,
+        "splits": splits,
+        "hr_chart": line_chart(analysis.hr_series),
+        "zones": [
+            {
+                "number": z.zone.number,
+                "range": f"{z.zone.low_bpm}-{z.zone.high_bpm}",
+                "minutes": round(z.seconds / 60),
+                "share": round(z.share * 100),
+            }
+            for z in analysis.zones
+        ],
+    }
+    return render(request, "activity.html", auth, context)
 
 
 @router.get("/watch-help", response_class=HTMLResponse)

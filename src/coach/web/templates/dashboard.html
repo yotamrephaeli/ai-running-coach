@@ -9,8 +9,8 @@
 <section class="stat-grid">
   <div class="stat">
     <div class="stat-label">{{ t("dashboard.this_week") }}</div>
-    <div class="stat-value">{{ load.this_week_km|ltr }}<small>{{ t("unit.km_short") }}</small></div>
-    <div class="stat-sub">{{ t("dashboard.last_week", km=load.last_week_km|string) }}</div>
+    <div class="stat-value">{{ this_week_km|ltr }}<small>{{ t("unit.km_short") }}</small></div>
+    <div class="stat-sub">{{ t("dashboard.last_week", km=last_week_km|string) }}</div>
   </div>
   <div class="stat {% if load.acwr_high %}stat-warn{% endif %}">
     <div class="stat-label">ACWR</div>
@@ -27,6 +27,33 @@
     <div class="stat-value">{{ (health.resting_hr if health and health.resting_hr else "-")|ltr }}</div>
     <div class="stat-sub">Body Battery {{ (health.body_battery if health and health.body_battery else "-")|ltr }}</div>
   </div>
+</section>
+
+<section class="card-section">
+  <div class="section-head">
+    <h2 id="weekly-chart-title">{{ t("chart.weekly_title") }}</h2>
+    <span class="muted small">{{ t("chart.weekly_sub", n=chart.bars|length|string)|bidi }}</span>
+  </div>
+  <svg class="weekly-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="weekly-chart-title">
+    {% for tick in chart.ticks %}
+    <line x1="{{ chart.plot_left }}" x2="{{ chart.plot_right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" class="grid{% if loop.first %} baseline{% endif %}"/>
+    <text x="{{ chart.plot_left - 6 }}" y="{{ tick.y + 4 }}" class="tick" text-anchor="end">{{ tick.value }}</text>
+    {% endfor %}
+    {% for bar in chart.bars %}
+    <g class="bar{% if bar.is_current %} current{% endif %}">
+      <title>{{ t("chart.bar_tooltip", date=bar.week|hebrew_date, km=bar.km|string) }}</title>
+      <rect x="{{ bar.x - 8 }}" y="{{ chart.ticks[-1].y }}" width="40" height="{{ chart.baseline - chart.ticks[-1].y }}" class="hit"/>
+      {% if bar.path %}<path d="{{ bar.path }}" class="mark"/>{% endif %}
+      {% if bar.show_value %}<text x="{{ bar.label_x }}" y="{{ bar.y - 6 }}" class="value" text-anchor="middle">{{ bar.km }}</text>{% endif %}
+      {% if loop.index0 % 2 == 0 %}<text x="{{ bar.label_x }}" y="{{ chart.height - 8 }}" class="week{% if bar.is_current %} now{% endif %}" text-anchor="middle">{{ bar.week.day }}.{{ bar.week.month }}</text>{% endif %}
+    </g>
+    {% endfor %}
+  </svg>
+  <table class="visually-hidden">
+    <caption>{{ t("chart.weekly_title") }}</caption>
+    <thead><tr><th>{{ t("chart.week") }}</th><th>{{ t("unit.km_short") }}</th></tr></thead>
+    <tbody>{% for bar in chart.bars %}<tr><td>{{ bar.week|hebrew_date }}</td><td>{{ bar.km }}</td></tr>{% endfor %}</tbody>
+  </table>
 </section>
 
 <div class="dash-columns">
@@ -68,14 +95,14 @@
 <section class="card-section">
   <h2>{{ t("dashboard.recent_runs") }}</h2>
   {% for run in recent_runs %}
-  <div class="activity">
+  <a class="activity" href="/activities/{{ run.id }}">
     <div class="activity-head">{{ t("activity.run") }} · {{ run.date|hebrew_date }}</div>
     <div class="activity-stats">
       <div><span>{{ t("activity.distance") }}</span><strong>{{ run.km|ltr }} {{ t("unit.km_short") }}</strong></div>
       <div><span>{{ t("activity.pace") }}</span><strong>{{ (run.pace or "-")|ltr }}</strong></div>
       <div><span>{{ t("activity.hr") }}</span><strong>{{ (run.hr or "-")|ltr }}</strong></div>
     </div>
-  </div>
+  </a>
   {% else %}
   <p class="text-secondary">{{ t("dashboard.no_runs") }}</p>
   {% endfor %}

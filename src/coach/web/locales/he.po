@@ -557,3 +557,81 @@ msgstr "קצב"
 
 msgid "activity.hr"
 msgstr "דופק ממוצע"
+
+msgid "chart.weekly_title"
+msgstr "ק\"מ שבועי"
+
+msgid "chart.weekly_sub"
+msgstr "{n} השבועות האחרונים"
+
+msgid "chart.bar_tooltip"
+msgstr "שבוע {date}: {km} ק\"מ"
+
+msgid "chart.week"
+msgstr "שבוע"
+
+msgid "activity.title"
+msgstr "ניתוח ריצה"
+
+msgid "activity.back"
+msgstr "חזרה לדשבורד"
+
+msgid "activity.time"
+msgstr "זמן"
+
+msgid "activity.max_hr"
+msgstr "מקסימלי {hr}"
+
+msgid "activity.elevation"
+msgstr "טיפוס מצטבר"
+
+msgid "activity.cadence"
+msgstr "קדנס ממוצע"
+
+msgid "activity.ask_coach"
+msgstr "לשאול את המאמן על הריצה הזו"
+
+msgid "activity.splits"
+msgstr "פיצולים לפי ק\"מ"
+
+msgid "activity.split_km"
+msgstr "ק\"מ"
+
+msgid "activity.hr_short"
+msgstr "דופק"
+
+msgid "activity.gain_short"
+msgstr "טיפוס"
+
+msgid "activity.hr_chart"
+msgstr "דופק לאורך הריצה"
+
+msgid "activity.hr_chart_axis"
+msgstr "ציר אופקי: ק\"מ מתחילת הריצה. ציר אנכי: פעימות לדקה."
+
+msgid "activity.zones"
+msgstr "זמן באזורי דופק"
+
+msgid "activity.zone_minutes"
+msgstr "{minutes} דק' · {share}%"
+
+msgid "activity.zones_need_hr"
+msgstr "כדי לחשב אזורי דופק צריך דופק מקסימלי ודופק במנוחה, או דופק סף, בהגדרות."
+
+msgid "activity.no_detail"
+msgstr "לריצה הזו אין קובץ מפורט מהשעון, ולכן מוצג רק הסיכום."
+
+msgid "unit.per_km"
+msgstr "לק\"מ"
+
+msgid "unit.meters_short"
+msgstr "מ'"
+
+msgid "unit.spm"
+msgstr "צעדים לדקה"
+
+msgid "chat.ask_run"
+msgstr "תנתח לי את הריצה מ-{date}: {km} ק\"מ. מה עבד טוב ומה כדאי לשפר?"
+
+msgid "calendar.analyze"
+msgstr "לניתוח הריצה"

@@ -316,6 +316,157 @@ body.has-tabs {
   font-weight: 800;
 }
 
+/* Weekly km chart: one series, so no legend; the title names it */
+
+.weekly-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.weekly-chart .grid {
+  stroke: #eef0f3;
+  stroke-width: 1;
+  shape-rendering: crispedges;
+}
+
+.weekly-chart .baseline {
+  stroke: #d0d5dd;
+}
+
+.weekly-chart .tick,
+.weekly-chart .week {
+  fill: var(--bs-secondary-color);
+  font-size: 11px;
+}
+
+.weekly-chart .week.now {
+  fill: var(--bs-body-color);
+  font-weight: 700;
+}
+
+.weekly-chart .value {
+  fill: var(--bs-body-color);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.weekly-chart .mark {
+  fill: var(--accent);
+}
+
+.weekly-chart .hit {
+  fill: transparent;
+}
+
+.weekly-chart .bar:hover .mark {
+  fill: var(--accent-dark);
+}
+
+.weekly-chart .bar:hover .hit {
+  fill: rgb(31 111 235 / 6%);
+}
+
+.line-chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-chart .area {
+  fill: rgb(31 111 235 / 10%);
+}
+
+/* Run analysis */
+
+@media (min-width: 768px) {
+  .stat-grid-run {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+.splits {
+  width: 100%;
+  font-size: 0.92rem;
+  border-collapse: collapse;
+}
+
+.splits th {
+  padding-block-end: 0.4rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.splits td {
+  padding-block: 0.3rem;
+  border-block-start: 1px solid #eef0f3;
+}
+
+.splits .num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.split-bar-col {
+  width: 40%;
+  padding-inline: 0.5rem;
+}
+
+.split-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.split-bar rect {
+  fill: #b9cff6;
+}
+
+.splits .fastest .split-bar rect {
+  fill: var(--accent);
+}
+
+.zone-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 6.5rem;
+  gap: 0.6rem;
+  align-items: center;
+  padding-block: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.zone-bar {
+  width: 100%;
+  height: 10px;
+}
+
+.zone-bar .track { fill: var(--surface-2); }
+.zone-bar .fill.z1 { fill: #98a2b3; }
+.zone-bar .fill.z2 { fill: #0ea5a4; }
+.zone-bar .fill.z3 { fill: #1f6feb; }
+.zone-bar .fill.z4 { fill: #f59e0b; }
+.zone-bar .fill.z5 { fill: #ef4444; }
+
+a.activity {
+  display: block;
+  margin-inline: -0.6rem;
+  padding-inline: 0.6rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+a.activity:hover {
+  background: var(--surface-2);
+}
+
 /* Activity feed, Strava style */
 
 .activity {
