@@ -99,6 +99,21 @@ def _rounded(value: float | None) -> float | None:
     return round(value, 2) if value is not None else None
 
 
+def weekly_km(activities: list[Activity], today: date, weeks: int) -> list[tuple[date, float]]:
+    """Running km per Sunday-to-Saturday week, oldest first, ending with this week."""
+    current = today - timedelta(days=(today.weekday() + 1) % 7)
+    starts = [current - timedelta(weeks=weeks - 1 - i) for i in range(weeks)]
+    totals = dict.fromkeys(starts, 0.0)
+    for activity in activities:
+        if not is_run(activity):
+            continue
+        day = activity.started_at.date()
+        start = day - timedelta(days=(day.weekday() + 1) % 7)
+        if start in totals:
+            totals[start] += (activity.distance_meters or 0) / 1000
+    return [(start, round(km, 1)) for start, km in totals.items()]
+
+
 def average_weekly_km(activities: list[Activity]) -> float:
     meters = sum(a.distance_meters or 0 for a in activities if is_run(a))
     return meters / 1000 / (LOAD_WINDOW_DAYS / 7)
