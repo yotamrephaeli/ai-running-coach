@@ -40,7 +40,7 @@ from coach.domain.planning import (
 )
 from coach.domain.workouts import Workout
 from coach.integrations.garmin.base import DeliveryMethod
-from coach.services import training
+from coach.services import run_analysis, training
 from coach.services.delivery import DeliveryResult
 
 logger = logging.getLogger(__name__)
@@ -218,7 +218,9 @@ async def _activity_detail(ctx: ToolContext, data: ItemId) -> dict[str, Any]:
     activity = await UserScopedRepository(ctx.db, Activity, ctx.user_id).get(data.id)
     if activity is None:
         raise ToolError("activity_not_found")
-    return _activity_view(activity)
+    profile = await training.get_profile(ctx.db, ctx.user_id)
+    detail = run_analysis.for_coach(run_analysis.analyze(activity, profile))
+    return {**_activity_view(activity), **detail}
 
 
 async def _health_trends(ctx: ToolContext, data: Days) -> dict[str, Any]:
@@ -413,7 +415,13 @@ TOOLS = (
     Tool("get_goals", "List the athlete's goals.", NoInput, _get_goals),
     Tool("set_goal", "Add a goal.", SetGoal, _set_goal),
     Tool("get_recent_activities", "List recent activities.", Days, _recent_activities),
-    Tool("get_activity_detail", "Read one activity by id.", ItemId, _activity_detail),
+    Tool(
+        "get_activity_detail",
+        "Read one activity by id, with km splits, HR zone minutes, elevation and cadence "
+        "when the watch file is available.",
+        ItemId,
+        _activity_detail,
+    ),
     Tool(
         "get_health_trends",
         "Daily sleep, HRV, resting HR, stress and Body Battery. Values may be missing.",

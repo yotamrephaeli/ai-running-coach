@@ -2,6 +2,8 @@ services:
   app:
     build: .
     env_file: .env
+    volumes:
+      - fit_data:/app/data  # run analysis reads the FIT files the worker saves
     ports:
       # 127.0.0.1: this computer only. 0.0.0.0: also phones on the same Wi-Fi.
       - "${APP_BIND:-127.0.0.1}:8000:8000"
