@@ -173,6 +173,7 @@ class PlannedWorkout(UserOwned, Base):
     delivery_method: Mapped[str | None] = mapped_column(String(16))
     delivery_status: Mapped[str] = mapped_column(String(16), default="pending")
     garmin_workout_id: Mapped[str | None] = mapped_column(String(64))
+    remote_event_id: Mapped[str | None] = mapped_column(String(64))  # intervals.icu event
 
 
 class ChatConversation(UserOwned, Base):
@@ -207,6 +208,16 @@ class CoachMemory(UserOwned, Base):
 
     fact: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(32), default="general")
+
+
+class WeeklyReview(UserOwned, Base):
+    """Deterministic look back at a finished week; the coach explains it on request."""
+
+    __tablename__ = "weekly_reviews"
+    __table_args__ = (UniqueConstraint("user_id", "week_start"),)
+
+    week_start: Mapped[date] = mapped_column(Date)
+    metrics: Mapped[dict[str, Any]] = mapped_column(default=dict)
 
 
 class LlmUsage(UserOwned, Base):

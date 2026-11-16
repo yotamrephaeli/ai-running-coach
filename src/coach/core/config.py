@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     garmin_personal_base_url: str = "https://personal.connectapi.garmin.com"
     fit_storage_dir: Path = Path("data/fit")
 
+    intervals_api_key: SecretStr | None = None
+    intervals_athlete_id: str = ""
+    intervals_user_email: str = ""  # empty: same owner as the Garmin personal key
+    intervals_base_url: str = "https://intervals.icu/api/v1"
+
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-opus-5-5"
     llm_effort: Literal["low", "medium", "high"] = "medium"

@@ -42,7 +42,7 @@ async def send_message(
 
     async def events() -> AsyncIterator[str]:
         stream = coach_agent.run_turn(
-            state.sessionmaker, state.llm, state.settings, auth.user.id, text
+            state.sessionmaker, state.llm, state.settings, auth.user.id, text, state.http
         )
         async for event in stream:
             yield _sse(event)
