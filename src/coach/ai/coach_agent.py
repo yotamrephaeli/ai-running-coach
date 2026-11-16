@@ -35,7 +35,11 @@ from coach.web.i18n import t
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system_he.md").read_text(encoding="utf-8")
+_PROMPTS = Path(__file__).parent / "prompts"
+# The persona, then the evidence-graded playbook. Both are stable, so both sit in the cache.
+SYSTEM_PROMPT = "\n\n".join(
+    (_PROMPTS / name).read_text(encoding="utf-8") for name in ("system_he.md", "playbook_he.md")
+)
 _ONBOARDING_FIELDS = ("grammatical_gender", "experience")
 
 
