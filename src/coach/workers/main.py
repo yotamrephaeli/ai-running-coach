@@ -82,7 +82,8 @@ class WorkerSettings:
     functions = (sync_garmin_user,)
     # Also at startup: on a home PC the worker is often off, so it must catch up when it starts.
     cron_jobs = (
-        cron(sync_all_garmin, hour={0, 6, 12, 18}, minute=15, run_at_startup=True),
+        # Hourly: a run should show up soon after the watch syncs; each pass reads only recent days.
+        cron(sync_all_garmin, minute=15, run_at_startup=True),
         # Sunday 05:30 UTC, after the 00:15 sync: the Israeli week starts on Sunday.
         cron(weekly_reviews, weekday="sun", hour=5, minute=30),
     )

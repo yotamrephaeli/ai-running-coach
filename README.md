@@ -63,7 +63,7 @@ The app works without Garmin using the `mock` provider. To use your own data:
 
 1. Create a Personal API key in Garmin Connect Web. It is shown once and expires after the period you choose.
 2. Add `GARMIN_PERSONAL_API_KEY`, `GARMIN_PERSONAL_USER_EMAIL` and `GARMIN_PERSONAL_KEY_EXPIRES_AT` to `.env`.
-3. Sign up with that email. The worker syncs every 6 hours: 8 weeks of history first, then recent days.
+3. Sign up with that email. The worker syncs every hour and at startup: 8 weeks of history first, then recent days.
 
 The Personal API is for your own data only, so only that one account can use it. Before the key expires, create a new one and update `.env`.
 
