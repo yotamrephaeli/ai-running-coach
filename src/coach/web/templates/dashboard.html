@@ -68,11 +68,13 @@
 <section class="card-section">
   <h2>{{ t("dashboard.recent_runs") }}</h2>
   {% for run in recent_runs %}
-  <div class="run-row">
-    <span>{{ run.date|hebrew_date }}</span>
-    <span>{{ run.km|ltr }} {{ t("unit.km_short") }}</span>
-    <span>{{ (run.pace or "-")|ltr }}</span>
-    <span>{{ (run.hr or "-")|ltr }} {{ t("unit.bpm") }}</span>
+  <div class="activity">
+    <div class="activity-head">{{ t("activity.run") }} · {{ run.date|hebrew_date }}</div>
+    <div class="activity-stats">
+      <div><span>{{ t("activity.distance") }}</span><strong>{{ run.km|ltr }} {{ t("unit.km_short") }}</strong></div>
+      <div><span>{{ t("activity.pace") }}</span><strong>{{ (run.pace or "-")|ltr }}</strong></div>
+      <div><span>{{ t("activity.hr") }}</span><strong>{{ (run.hr or "-")|ltr }}</strong></div>
+    </div>
   </div>
   {% else %}
   <p class="text-secondary">{{ t("dashboard.no_runs") }}</p>

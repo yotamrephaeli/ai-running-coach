@@ -249,14 +249,8 @@ msgstr "שבוע מאוזן, בלי סימני אזהרה."
 msgid "calendar.title"
 msgstr "לוח אימונים"
 
-msgid "calendar.week_of"
-msgstr "שבוע {date}"
 
-msgid "calendar.previous"
-msgstr "הקודם"
 
-msgid "calendar.next"
-msgstr "הבא"
 
 msgid "calendar.send"
 msgstr "שליחה לשעון"
@@ -503,3 +497,63 @@ msgstr "נתקו את השעון. האימון יופיע ברשימת האימ�
 
 msgid "help.usb_note"
 msgstr "בחלק מהשעונים החדשים אין גישה לקבצים בכבל. במקרה כזה צריך את השליחה האוטומטית."
+
+msgid "calendar.previous_month"
+msgstr "החודש הקודם"
+
+msgid "calendar.next_month"
+msgstr "החודש הבא"
+
+msgid "calendar.done_short"
+msgstr "בוצע"
+
+msgid "calendar.today"
+msgstr "להיום"
+
+msgid "month.1"
+msgstr "ינואר"
+
+msgid "month.2"
+msgstr "פברואר"
+
+msgid "month.3"
+msgstr "מרץ"
+
+msgid "month.4"
+msgstr "אפריל"
+
+msgid "month.5"
+msgstr "מאי"
+
+msgid "month.6"
+msgstr "יוני"
+
+msgid "month.7"
+msgstr "יולי"
+
+msgid "month.8"
+msgstr "אוגוסט"
+
+msgid "month.9"
+msgstr "ספטמבר"
+
+msgid "month.10"
+msgstr "אוקטובר"
+
+msgid "month.11"
+msgstr "נובמבר"
+
+msgid "month.12"
+msgstr "דצמבר"
+
+msgid "activity.run"
+msgstr "ריצה"
+
+msgid "activity.distance"
+msgstr "מרחק"
+
+msgid "activity.pace"
+msgstr "קצב"
+
+msgid "activity.hr"
+msgstr "דופק ממוצע"

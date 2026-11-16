@@ -11,7 +11,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from coach.core.config import Settings
-from coach.db.models import AthleteProfile, DailyHealth, GarminConnection, Goal, PlannedWorkout
+from coach.db.models import (
+    Activity,
+    AthleteProfile,
+    DailyHealth,
+    GarminConnection,
+    Goal,
+    PlannedWorkout,
+)
 from coach.db.repositories import UserScopedRepository
 from coach.domain.physiology import format_duration, format_pace
 from coach.domain.planning import week_start
@@ -102,52 +109,76 @@ async def dashboard(
     return render(request, "dashboard.html", auth, context)
 
 
+def _month_start(day: date) -> date:
+    return day.replace(day=1)
+
+
+def _add_months(day: date, months: int) -> date:
+    index = day.year * 12 + day.month - 1 + months
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def _done_view(activity: Activity) -> dict[str, Any]:
+    return {
+        "sport": activity.sport,
+        "km": round((activity.distance_meters or 0) / 1000, 1),
+        "duration": format_duration(activity.duration_seconds)
+        if activity.duration_seconds
+        else None,
+    }
+
+
 @router.get("/calendar", response_class=HTMLResponse)
 async def calendar(
     request: Request,
-    week: date | None = None,
+    day: date | None = None,
     auth: Auth = Depends(require_auth),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
+    """A month grid from Sunday to Saturday; the selected day's workouts show below it."""
     user_id = auth.user.id
     profile = await training.get_profile(db, user_id)
     today = _today(profile)
-    start = week_start(week or today)
-    end = start + timedelta(days=6)
+    selected = day or today
+    first = _month_start(selected)
+    grid_start = week_start(first)
+    grid_end = week_start(_add_months(first, 1) - timedelta(days=1)) + timedelta(days=6)
     rows = await UserScopedRepository(db, PlannedWorkout, user_id).where(
-        PlannedWorkout.day >= start, PlannedWorkout.day <= end, order_by=PlannedWorkout.day
+        PlannedWorkout.day >= grid_start,
+        PlannedWorkout.day <= grid_end,
+        order_by=PlannedWorkout.day,
     )
     plan = await training.active_plan(db, user_id)
-    planned = [r for r in rows if plan is not None and r.plan_id == plan.id]
-    activities = await training.recent_activities(db, user_id, end, (end - start).days + 1)
-    days = []
-    for offset in range(7):
-        day = start + timedelta(days=offset)
-        days.append(
-            {
-                "date": day,
-                "weekday": offset,
-                "is_today": day == today,
-                "workouts": [_workout_card(r) for r in planned if r.day == day],
-                "done": [
-                    {
-                        "sport": a.sport,
-                        "km": round((a.distance_meters or 0) / 1000, 1),
-                        "duration": format_duration(a.duration_seconds)
-                        if a.duration_seconds
-                        else None,
-                    }
-                    for a in activities
-                    if a.started_at.date() == day
-                ],
-            }
-        )
+    cards = [_workout_card(r) for r in rows if plan is not None and r.plan_id == plan.id]
+    activities = await training.recent_activities(
+        db, user_id, grid_end, (grid_end - grid_start).days + 1
+    )
+    weeks = []
+    cursor = grid_start
+    while cursor <= grid_end:
+        week = []
+        for _ in range(7):
+            week.append(
+                {
+                    "date": cursor,
+                    "in_month": cursor.month == first.month,
+                    "is_today": cursor == today,
+                    "is_selected": cursor == selected,
+                    "workouts": [c for c in cards if c["day"] == cursor],
+                    "done": [_done_view(a) for a in activities if a.started_at.date() == cursor],
+                }
+            )
+            cursor += timedelta(days=1)
+        weeks.append(week)
+    chosen = next(cell for week in weeks for cell in week if cell["date"] == selected)
     await db.commit()
     context = {
-        "days": days,
-        "week_start": start,
-        "previous_week": start - timedelta(days=7),
-        "next_week": start + timedelta(days=7),
+        "weeks": weeks,
+        "month": first,
+        "selected": chosen,
+        "previous_month": _add_months(first, -1),
+        "next_month": _add_months(first, 1),
+        "today": today,
         "can_send": delivery.intervals_client(
             request.app.state.settings, auth.user, request.app.state.http
         )
@@ -171,7 +202,7 @@ async def send_workout(
     )
     await db.commit()
     flash = result.note or result.status
-    return RedirectResponse(f"/calendar?week={row.day.isoformat()}&sent={flash}", 303)
+    return RedirectResponse(f"/calendar?day={row.day.isoformat()}&sent={flash}", 303)
 
 
 @router.get("/workouts/{workout_id}.fit")

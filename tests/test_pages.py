@@ -38,11 +38,11 @@ async def test_pages_need_login(client: AsyncClient, path):
 
 
 @pytest.mark.parametrize("path", PAGES)
-async def test_pages_render_in_hebrew_dark_theme(client: AsyncClient, path):
+async def test_pages_render_in_hebrew_light_theme(client: AsyncClient, path):
     await login(client)
     response = await client.get(path)
     assert response.status_code == 200
-    assert 'data-bs-theme="dark"' in response.text
+    assert 'data-bs-theme="light"' in response.text
     assert 'class="tabbar"' in response.text
 
 
@@ -85,10 +85,13 @@ async def test_calendar_shows_the_week_with_workout_steps(client: AsyncClient, d
     user = await user_by_email(db, ALLOWED_A)
     today = datetime.now(UTC).date()
     await add_workout(db, user, today)
-    html = (await client.get(f"/calendar?week={today.isoformat()}")).text
+    html = (await client.get(f"/calendar?day={today.isoformat()}")).text
     assert "אינטרוולים" in html
     assert "⁦6⁩ × (" in html  # the repeat count is bidi-isolated
-    assert "ראשון" in html and "שבת" in html
+    # Columns run Sunday to Saturday; the apostrophe is HTML-escaped.
+    assert html.index("א&#39;") < html.index("ש&#39;")
+    assert html.count('class="cal-cell') in (35, 42)  # 5 or 6 full weeks
+    assert 'class="chip kind-intervals' in html
     assert "/workouts/" in html and ".fit" in html
 
 
