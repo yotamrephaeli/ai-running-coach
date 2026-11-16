@@ -30,6 +30,7 @@ RECOVERY_FACTOR = 0.8
 WEEKLY_PROGRESSION = 1.10
 PROGRESSION_ROUNDING_KM = 0.01  # steps are whole meters, so totals can drift slightly
 LONG_RUN_SHARE = 0.30
+MAX_LONG_RUN_SECONDS = 3 * 3600  # coaching practice: about 2.5-3 hours at most (playbook §3)
 THRESHOLD_SHARE = 0.10
 INTERVAL_SHARE = 0.08
 WARMUP_KM = 2.0
@@ -72,7 +73,8 @@ RACE_SPECS = {
     RaceDistance.K5: RaceSpec(5000, (0.6,), 15, 50),
     RaceDistance.K10: RaceSpec(10000, (0.6,), 18, 60),
     RaceDistance.HALF: RaceSpec(21097.5, (0.7, 0.5), 22, 70),
-    RaceDistance.MARATHON: RaceSpec(42195, (0.75, 0.6, 0.4), 32, 90),
+    # Two weeks, volume down about 40% then 55%, intensity kept: Bosquet 2007 (playbook §5).
+    RaceDistance.MARATHON: RaceSpec(42195, (0.6, 0.45), 32, 90),
 }
 
 
@@ -220,7 +222,9 @@ def _build_training_week(
 ) -> PlanWeek:
     spec = RACE_SPECS[request.distance]
     pace = zones.easy.middle
-    long_km = _round_half_km(min(target_km * LONG_RUN_SHARE, spec.long_cap_km))
+    # Capped by distance and by time, so slower runners don't run far beyond 3 hours.
+    time_cap_km = MAX_LONG_RUN_SECONDS / zones.easy.middle
+    long_km = _round_half_km(min(target_km * LONG_RUN_SHARE, spec.long_cap_km, time_cap_km))
     days_per_week = len(request.available_days)
     wanted = _quality_count(phase, days_per_week, is_recovery)
     quality_days, easy_days = assign_days(request.available_days, long_day, wanted)

@@ -37,6 +37,8 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - `workouts.py`: Pydantic models that serialize to `planned_workouts.steps`. Each step ends by distance or time, never both.
 - `planning.py`: `generate_plan` is deterministic. Weeks run Sunday to Saturday; weekday 0 is Sunday. Plans start on the next Sunday. Failures raise `PlanError` with a stable `code` for translation.
 - Volume rule: at most 10% above the highest earlier non-recovery week, every 4th week at 80%. A test checks this across 320 athlete profiles. Easy runs absorb the remainder, so they aren't rounded to neat distances.
+- Long runs are capped by distance per race and by `MAX_LONG_RUN_SECONDS` (3h at easy pace). The marathon taper is two weeks (Bosquet 2007).
+- `src/coach/ai/prompts/playbook_he.md` is the coaching method, graded by evidence, with sources. Domain rules that come from it cite its section. Change both together.
 - CI fails if coverage of `coach.domain` drops below 80%.
 
 ## Security rules (non-negotiable)
