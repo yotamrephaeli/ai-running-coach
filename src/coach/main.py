@@ -3,7 +3,10 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
+import httpx
+from arq.connections import ArqRedis
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
@@ -14,8 +17,10 @@ from coach.core.config import Settings, get_settings
 from coach.core.logging import configure_logging
 from coach.db.session import create_engine, create_sessionmaker
 from coach.web.chat import router as chat_router
+from coach.web.pages import router as pages_router
 from coach.web.routes import router
 from coach.web.templating import render
+from coach.workers.queue import connect, enqueue
 
 SECURITY_HEADERS = {
     # data: images are Bootstrap's inline form icons
@@ -26,25 +31,40 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "same-origin",
 }
 ERROR_KEYS = {403: "error.forbidden", 404: "error.not_found"}
+HTTP_TIMEOUT_SECONDS = 30
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     engine = create_engine(settings)
+    http = httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS)
+    queue: list[ArqRedis] = []
+
+    async def enqueue_job(job: str, *args: Any) -> None:
+        """Connects on first use, so the site still works while Redis is down."""
+        if not queue:
+            queue.append(await connect(settings))
+        await enqueue(queue[0], job, *args)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
+        await http.aclose()
+        if queue:
+            await queue[0].aclose()
         await engine.dispose()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = create_sessionmaker(engine)
+    app.state.http = http
+    app.state.enqueue = enqueue_job
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web/static"), "static")
     app.state.llm = AnthropicLLMClient(settings) if settings.anthropic_api_key else None
     app.include_router(router)
+    app.include_router(pages_router)
     app.include_router(chat_router)
 
     @app.middleware("http")

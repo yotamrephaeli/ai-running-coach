@@ -9,12 +9,31 @@ from coach.web.templating import ltr
 
 TEMPLATES = Path(i18n.__file__).parent / "templates"
 HEBREW = re.compile(r"[֐-׿]")
-KEY_USE = re.compile(r't\("([a-z_.]+)"')
+KEY_USE = re.compile(r"""\bt\(["']([a-z0-9_.]+)["']""")
+# Keys built in templates from a prefix and a value; each family must be complete.
+DYNAMIC_KEYS = {
+    "weekday.": [str(d) for d in range(7)],
+    "weekday.short.": [str(d) for d in range(7)],
+    "status.": ["pending", "awaiting_confirmation", "sent", "ready_for_download"],
+    "race.": ["5k", "10k", "half", "marathon", "other"],
+    "review.flag.": ["acwr_high", "volume_spike", "low_adherence", "short_sleep"],
+    "calendar.flash.": [
+        "sent",
+        "ready_for_download",
+        "workout_not_supported_by_intervals",
+        "intervals_auth_failed",
+        "intervals_unavailable",
+    ],
+    "connections.sync.": ["queued", "failed", "none"],
+    "connections.state.": ["active", "needs_reauth"],
+    "workout.": ["easy", "long", "tempo", "intervals", "race"],
+}
+NOT_HEBREW = {"step.repeat"}  # only a count, a symbol and the steps
 
 
 async def test_pages_are_hebrew_rtl(client: AsyncClient):
     html = (await client.get("/login")).text
-    assert '<html lang="he" dir="rtl">' in html
+    assert '<html lang="he" dir="rtl"' in html
     assert "bootstrap.rtl.min.css" in html
     assert "התחברות" in html
 
@@ -28,11 +47,22 @@ def test_every_template_key_is_translated():
     catalog = i18n.load_catalog("he")
     for path in TEMPLATES.glob("*.html"):
         for key in KEY_USE.findall(path.read_text(encoding="utf-8")):
+            if key.endswith("."):
+                assert key in DYNAMIC_KEYS, f"{path.name}: unlisted dynamic key {key}"
+                continue
             assert catalog.get(key), f"{path.name}: {key}"
 
 
+def test_dynamic_key_families_are_complete():
+    catalog = i18n.load_catalog("he")
+    for prefix, values in DYNAMIC_KEYS.items():
+        for value in values:
+            assert catalog.get(prefix + value), prefix + value
+
+
 def test_every_catalog_entry_has_hebrew():
-    assert all(HEBREW.search(text) for text in i18n.load_catalog("he").values())
+    catalog = i18n.load_catalog("he")
+    assert all(HEBREW.search(text) for key, text in catalog.items() if key not in NOT_HEBREW)
 
 
 def test_interpolation():

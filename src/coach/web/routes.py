@@ -22,7 +22,6 @@ from coach.web.deps import (
     Auth,
     get_auth,
     get_db,
-    require_auth,
     verify_csrf,
 )
 from coach.web.templating import render
@@ -144,8 +143,3 @@ async def logout(request: Request, db: AsyncSession = Depends(get_db)) -> Redire
     response = RedirectResponse("/login", status_code=303)
     response.delete_cookie(SESSION_COOKIE)
     return response
-
-
-@router.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request, auth: Auth = Depends(require_auth)) -> Response:
-    return render(request, "dashboard.html", auth)

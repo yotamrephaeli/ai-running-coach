@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t("help.title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t("help.title") }}</h1>
+
+<section class="card-section">
+  <h2>{{ t("help.send_title") }}</h2>
+  <p>{{ t("help.send_body") }}</p>
+</section>
+
+<section class="card-section">
+  <h2>{{ t("help.usb_title") }}</h2>
+  <ol class="mb-0">
+    <li>{{ t("help.usb_1") }}</li>
+    <li>{{ t("help.usb_2") }}</li>
+    <li>{{ t("help.usb_3") }} <code dir="ltr">GARMIN/NewFiles</code></li>
+    <li>{{ t("help.usb_4") }}</li>
+  </ol>
+  <p class="text-secondary mt-2 mb-0">{{ t("help.usb_note") }}</p>
+</section>
+{% endblock %}

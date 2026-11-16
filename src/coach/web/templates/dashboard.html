@@ -1,7 +1,80 @@
 {% extends "base.html" %}
 {% block title %}{{ t("dashboard.title") }}{% endblock %}
 {% block content %}
-<h1 class="h3">{{ t("dashboard.greeting", name=user.display_name) }}</h1>
-<p>{{ t("dashboard.placeholder") }}</p>
-<a class="btn btn-primary" href="/chat">{{ t("chat.title") }}</a>
+<h1 class="page-title">{{ t("dashboard.greeting", name=user.display_name) }}</h1>
+
+{% if needs_reconnect %}<div class="alert alert-danger">{{ t("dashboard.alert.reconnect") }} <a href="/connections">{{ t("nav.connections") }}</a></div>{% endif %}
+{% if key_expiring %}<div class="alert alert-warning">{{ t("dashboard.alert.key_expiring") }} <a href="/connections">{{ t("nav.connections") }}</a></div>{% endif %}
+
+<section class="stat-grid">
+  <div class="stat">
+    <div class="stat-label">{{ t("dashboard.this_week") }}</div>
+    <div class="stat-value">{{ load.this_week_km|ltr }}<small>{{ t("unit.km_short") }}</small></div>
+    <div class="stat-sub">{{ t("dashboard.last_week", km=load.last_week_km|string) }}</div>
+  </div>
+  <div class="stat {% if load.acwr_high %}stat-warn{% endif %}">
+    <div class="stat-label">ACWR</div>
+    <div class="stat-value">{{ (load.acwr if load.acwr is not none else "-")|ltr }}</div>
+    <div class="stat-sub">{{ t("dashboard.acwr_high") if load.acwr_high else t("dashboard.acwr_ok") }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{{ t("dashboard.sleep") }}</div>
+    <div class="stat-value">{{ ((health.sleep_seconds / 3600)|round(1) if health and health.sleep_seconds else "-")|ltr }}<small>{{ t("unit.hours_short") }}</small></div>
+    <div class="stat-sub">HRV {{ (health.hrv_ms|int if health and health.hrv_ms else "-")|ltr }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{{ t("dashboard.resting_hr") }}</div>
+    <div class="stat-value">{{ (health.resting_hr if health and health.resting_hr else "-")|ltr }}</div>
+    <div class="stat-sub">Body Battery {{ (health.body_battery if health and health.body_battery else "-")|ltr }}</div>
+  </div>
+</section>
+
+<section class="card-section">
+  <div class="section-head">
+    <h2>{{ t("dashboard.next_workouts") }}</h2>
+    <a href="/calendar">{{ t("dashboard.full_calendar") }}</a>
+  </div>
+  {% for w in upcoming %}
+  <a class="workout-row kind-{{ w.kind }}" href="/calendar?week={{ w.day.isoformat() }}">
+    <span class="workout-day">{{ w.day|hebrew_date }}</span>
+    <span class="workout-title">{{ w.title }}</span>
+    <span class="workout-km">{{ w.km|ltr }} {{ t("unit.km_short") }}</span>
+  </a>
+  {% else %}
+  <p class="text-secondary mb-2">{{ t("dashboard.no_plan") }}</p>
+  <a class="btn btn-primary" href="/chat">{{ t("dashboard.ask_coach_plan") }}</a>
+  {% endfor %}
+</section>
+
+{% if review %}
+<section class="card-section">
+  <h2>{{ t("dashboard.review_title", date=review.week_start|hebrew_date) }}</h2>
+  {% if review.metrics.planned_km %}
+  <p class="mb-1">{{ t("dashboard.review_km", done=review.metrics.done_km|string, planned=review.metrics.planned_km|string)|bidi }}</p>
+  {% else %}
+  <p class="mb-1">{{ t("dashboard.review_km_no_plan", done=review.metrics.done_km|string)|bidi }}</p>
+  {% endif %}
+  {% for flag in review.metrics.flags %}
+  <div class="flag">{{ t("review.flag." ~ flag) }}</div>
+  {% else %}
+  <div class="flag flag-ok">{{ t("review.flag.none") }}</div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card-section">
+  <h2>{{ t("dashboard.recent_runs") }}</h2>
+  {% for run in recent_runs %}
+  <div class="run-row">
+    <span>{{ run.date|hebrew_date }}</span>
+    <span>{{ run.km|ltr }} {{ t("unit.km_short") }}</span>
+    <span>{{ (run.pace or "-")|ltr }}</span>
+    <span>{{ (run.hr or "-")|ltr }} {{ t("unit.bpm") }}</span>
+  </div>
+  {% else %}
+  <p class="text-secondary">{{ t("dashboard.no_runs") }}</p>
+  {% endfor %}
+</section>
+
+<a class="btn btn-primary w-100 my-3" href="/chat">{{ t("chat.title") }}</a>
 {% endblock %}

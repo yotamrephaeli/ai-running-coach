@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t("settings.title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t("settings.title") }}</h1>
+{% if saved == "ok" %}<div class="alert alert-success">{{ t("settings.saved") }}</div>{% endif %}
+{% if saved == "error" %}<div class="alert alert-danger">{{ t("settings.error") }}</div>{% endif %}
+
+<a class="card-section link-card" href="/connections">{{ t("nav.connections") }}</a>
+
+<form class="card-section" method="post" action="/settings">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="mb-2">
+    <label class="form-label" for="display_name">{{ t("auth.display_name") }}</label>
+    <input class="form-control" id="display_name" name="display_name" value="{{ user.display_name }}" maxlength="100">
+  </div>
+  <div class="mb-2">
+    <label class="form-label" for="grammatical_gender">{{ t("settings.gender") }}</label>
+    <select class="form-select" id="grammatical_gender" name="grammatical_gender">
+      <option value="">-</option>
+      <option value="male" {% if profile.grammatical_gender == "male" %}selected{% endif %}>{{ t("settings.gender.male") }}</option>
+      <option value="female" {% if profile.grammatical_gender == "female" %}selected{% endif %}>{{ t("settings.gender.female") }}</option>
+    </select>
+  </div>
+  <div class="row g-2 mb-2">
+    {% for name, key in [("max_hr", "settings.max_hr"), ("resting_hr", "settings.resting_hr"), ("lthr", "settings.lthr")] %}
+    <div class="col-4">
+      <label class="form-label" for="{{ name }}">{{ t(key) }}</label>
+      <input class="form-control" id="{{ name }}" name="{{ name }}" inputmode="numeric" dir="ltr" value="{{ profile[name] or '' }}">
+    </div>
+    {% endfor %}
+  </div>
+  <fieldset class="mb-2">
+    <legend class="form-label">{{ t("settings.days") }}</legend>
+    <div class="day-picks">
+      {% for d in weekdays %}
+      <input class="btn-check" type="checkbox" id="day{{ d }}" name="days" value="{{ d }}" {% if d in days %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="day{{ d }}">{{ t("weekday.short." ~ d) }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="mb-2">
+    <label class="form-label" for="long_run_day">{{ t("settings.long_run_day") }}</label>
+    <select class="form-select" id="long_run_day" name="long_run_day">
+      <option value="">-</option>
+      {% for d in weekdays %}<option value="{{ d }}" {% if long_run_day == d %}selected{% endif %}>{{ t("weekday." ~ d) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="timezone">{{ t("settings.timezone") }}</label>
+    <input class="form-control" id="timezone" name="timezone" dir="ltr" value="{{ profile.timezone }}">
+  </div>
+  <button class="btn btn-primary w-100" type="submit">{{ t("settings.save") }}</button>
+</form>
+{% endblock %}
