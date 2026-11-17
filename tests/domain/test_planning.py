@@ -154,10 +154,43 @@ def test_marathon_taper_steps_down():
             race_date=SUNDAY + timedelta(weeks=20, days=5),
         )
     )
-    taper = plan.weeks[-3:]
+    taper = plan.weeks[-2:]
     assert all(w.phase is Phase.TAPER for w in taper)
+    assert plan.weeks[-3].phase is not Phase.TAPER  # two weeks, as in Bosquet 2007
     targets = [w.target_km for w in taper]
     assert targets == sorted(targets, reverse=True)
+    peak = max(w.target_km for w in plan.weeks)
+    assert 0.4 <= 1 - targets[-1] / peak <= 0.6
+
+
+def test_taper_week_keeps_quality():
+    plan = pl.generate_plan(
+        request(
+            distance=RaceDistance.MARATHON,
+            current_weekly_km=50,
+            available_days=frozenset({0, 1, 2, 4, 5}),
+            race_date=SUNDAY + timedelta(weeks=20, days=5),
+        )
+    )
+    assert WorkoutKind.TEMPO in kinds(plan.weeks[-2])
+
+
+def test_long_runs_stay_under_three_hours_for_slower_runners():
+    plan = pl.generate_plan(
+        request(
+            distance=RaceDistance.MARATHON,
+            vdot=30.0,
+            current_weekly_km=85,
+            race_date=SUNDAY + timedelta(weeks=20, days=5),
+        )
+    )
+    long_runs = [
+        d.workout for w in plan.weeks for d in w.days if d.workout.kind is WorkoutKind.LONG
+    ]
+    assert long_runs
+    longest = max(w.total_seconds(plan.zones.easy.middle) for w in long_runs)
+    assert longest <= pl.MAX_LONG_RUN_SECONDS + 60  # rounding to half a km
+    assert max(w.total_meters(plan.zones.easy.middle) for w in long_runs) < 32000
 
 
 def test_hot_season_is_flagged():

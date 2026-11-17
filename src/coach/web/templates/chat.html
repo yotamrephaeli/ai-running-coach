@@ -12,7 +12,7 @@
 </div>
 <form id="chat-form" class="chat-form" method="post" action="/chat/messages">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <textarea id="chat-input" class="form-control" name="text" rows="1" dir="auto" maxlength="4000" aria-label="{{ t('chat.placeholder') }}" placeholder="{{ t('chat.placeholder') }}" required></textarea>
+  <textarea id="chat-input" class="form-control" name="text" rows="1" dir="auto" maxlength="4000" aria-label="{{ t('chat.placeholder') }}" placeholder="{{ t('chat.placeholder') }}" required>{{ draft }}</textarea>
   <button class="btn btn-primary" type="submit">{{ t("chat.send") }}</button>
 </form>
 <script src="/static/chat.js" defer></script>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t("calendar.title") }}{% endblock %}
+{% block content %}
+<div class="cal-nav">
+  <a class="btn btn-sm btn-outline-secondary" href="/calendar?day={{ previous_month.isoformat() }}">{{ t("calendar.previous_month") }}</a>
+  <h1>{{ t("month." ~ month.month) }} {{ month.year|ltr }}</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="/calendar?day={{ next_month.isoformat() }}">{{ t("calendar.next_month") }}</a>
+</div>
+
+{% if flash %}<div class="alert alert-info">{{ t("calendar.flash." ~ flash) }}</div>{% endif %}
+
+<div class="month" role="grid" aria-label="{{ t('calendar.title') }}">
+  <div class="month-head" role="row">
+    {% for d in range(7) %}<div role="columnheader">{{ t("weekday.short." ~ d) }}</div>{% endfor %}
+  </div>
+  {% for week in weeks %}
+  <div class="month-week" role="row">
+    {% for cell in week %}
+    <a role="gridcell" href="/calendar?day={{ cell.date.isoformat() }}#detail"
+       class="cal-cell{% if not cell.in_month %} other-month{% endif %}{% if cell.is_today %} today{% endif %}{% if cell.is_selected %} selected{% endif %}"
+       {% if cell.is_selected %}aria-selected="true"{% endif %}>
+      <span class="cal-day">{{ cell.date.day }}</span>
+      {% for w in cell.workouts %}
+      <span class="chip kind-{{ w.kind }}" title="{{ w.title }}">{{ w.km|ltr }}<span class="chip-label">{{ w.title }}</span></span>
+      {% endfor %}
+      {% for a in cell.done %}
+      <span class="chip chip-done">{{ a.km|ltr }}<span class="chip-label">{{ t("calendar.done_short") }}</span></span>
+      {% endfor %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+<section id="detail" class="day-detail card-section">
+  <div class="section-head">
+    <h2>{{ t("weekday." ~ ((selected.date.weekday() + 1) % 7)) }}, {{ selected.date|hebrew_date }}</h2>
+    {% if not selected.is_today %}<a href="/calendar?day={{ today.isoformat() }}#detail">{{ t("calendar.today") }}</a>{% endif %}
+  </div>
+  {% for w in selected.workouts %}
+  <article class="workout kind-{{ w.kind }}">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h3 class="workout-name">{{ w.title }} · {{ w.km|ltr }} {{ t("unit.km_short") }}</h3>
+      <span class="badge status-{{ w.status }}">{{ t("status." ~ w.status) }}</span>
+    </div>
+    <ul class="steps">
+      {% for line in w.lines %}<li>{{ line|bidi }}</li>{% endfor %}
+    </ul>
+    <div class="d-flex gap-2 flex-wrap">
+      {% if can_send %}
+      <form method="post" action="/workouts/{{ w.id }}/send">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-sm btn-primary" type="submit">{{ t("calendar.send") if w.status != "sent" else t("calendar.resend") }}</button>
+      </form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="/workouts/{{ w.id }}.fit">{{ t("calendar.download") }}</a>
+    </div>
+  </article>
+  {% endfor %}
+  {% for a in selected.done %}
+  <a class="done-row d-block" href="/activities/{{ a.id }}">{{ t("calendar.done", km=a.km|string, duration=a.duration or "")|bidi }} · {{ t("calendar.analyze") }}</a>
+  {% endfor %}
+  {% if not selected.workouts and not selected.done %}<div class="rest">{{ t("calendar.rest") }}</div>{% endif %}
+</section>
+
+<p class="mt-3"><a href="/watch-help">{{ t("calendar.watch_help") }}</a></p>
+{% endblock %}

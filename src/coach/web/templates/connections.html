@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t("connections.title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t("connections.title") }}</h1>
+{% if flash %}<div class="alert alert-info">{{ t("connections.sync." ~ flash) }}</div>{% endif %}
+
+<section class="card-section">
+  <h2>Garmin</h2>
+  {% if garmin %}
+  <p class="mb-1">{{ t("connections.status") }}: <strong>{{ t("connections.state." ~ garmin.status) }}</strong></p>
+  <p class="mb-1 text-secondary">{{ t("connections.last_sync") }}: {{ (garmin.last_sync_at.strftime("%d.%m.%Y %H:%M") if garmin.last_sync_at else "-")|ltr }}</p>
+  {% if garmin.key_expires_at %}<p class="mb-2 text-secondary">{{ t("connections.key_expires") }}: {{ garmin.key_expires_at.date()|hebrew_date }}</p>{% endif %}
+  {% if key_expiring %}<div class="alert alert-warning">{{ t("dashboard.alert.key_expiring") }}</div>{% endif %}
+  <form method="post" action="/connections/sync">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-primary" type="submit">{{ t("connections.sync_now") }}</button>
+  </form>
+  {% else %}
+  <p class="text-secondary">{{ t("connections.garmin_none") }}</p>
+  {% endif %}
+</section>
+
+<section class="card-section">
+  <h2>intervals.icu</h2>
+  {% if intervals_ready %}
+  <p>{{ t("connections.intervals_ready") }}</p>
+  {% if threshold_missing %}<div class="alert alert-warning">{{ t("connections.threshold_missing") }}</div>{% endif %}
+  {% else %}
+  <p class="text-secondary">{{ t("connections.intervals_none") }}</p>
+  {% endif %}
+  <a href="/watch-help">{{ t("calendar.watch_help") }}</a>
+</section>
+{% endblock %}

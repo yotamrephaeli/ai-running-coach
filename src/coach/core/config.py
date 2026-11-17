@@ -21,7 +21,14 @@ class Settings(BaseSettings):
     encryption_keys: SecretStr
 
     signup_allowlist: str = ""
+    admin_emails: str = ""  # empty: the Garmin personal key owner is the only admin
     session_ttl_days: int = 30
+
+    # Google sign-in is on only when all three are set.
+    google_client_id: str = ""
+    google_client_secret: SecretStr | None = None
+    oauth_state_secret: SecretStr | None = None  # signs the short-lived OAuth state cookie
+    public_base_url: str = ""  # e.g. https://coach.example.com; empty: taken from the request
     cookie_secure: bool = True
 
     garmin_personal_api_key: SecretStr | None = None
@@ -29,6 +36,11 @@ class Settings(BaseSettings):
     garmin_personal_key_expires_at: date | None = None
     garmin_personal_base_url: str = "https://personal.connectapi.garmin.com"
     fit_storage_dir: Path = Path("data/fit")
+
+    intervals_api_key: SecretStr | None = None
+    intervals_athlete_id: str = ""
+    intervals_user_email: str = ""  # empty: same owner as the Garmin personal key
+    intervals_base_url: str = "https://intervals.icu/api/v1"
 
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-opus-5-5"
@@ -44,6 +56,15 @@ class Settings(BaseSettings):
         return frozenset(
             email.strip().lower() for email in self.signup_allowlist.split(",") if email.strip()
         )
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret and self.oauth_state_secret)
+
+    @property
+    def admins(self) -> frozenset[str]:
+        listed = self.admin_emails or self.garmin_personal_user_email
+        return frozenset(e.strip().lower() for e in listed.split(",") if e.strip())
 
 
 @lru_cache

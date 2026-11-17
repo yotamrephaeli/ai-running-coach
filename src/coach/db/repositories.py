@@ -83,6 +83,29 @@ class AccountRepository:
         await self._db.flush()
         return user
 
+    async def find_identity(self, provider: str, subject: str) -> UserIdentity | None:
+        stmt = select(UserIdentity).where(
+            UserIdentity.provider == provider, UserIdentity.subject == subject
+        )
+        return (await self._db.scalars(stmt)).one_or_none()
+
+    async def find_user_by_email(self, email: str) -> User | None:
+        return (await self._db.scalars(select(User).where(User.email == email))).one_or_none()
+
+    async def link_identity(self, user_id: uuid.UUID, provider: str, subject: str) -> None:
+        self._db.add(UserIdentity(user_id=user_id, provider=provider, subject=subject))
+        await self._db.flush()
+
+    async def create_external_user(
+        self, email: str, display_name: str, provider: str, subject: str, consent_at: datetime
+    ) -> User:
+        """A user who signs in only through an outside provider; there is no password."""
+        user = User(email=email, display_name=display_name, ai_data_consent_at=consent_at)
+        self._db.add(user)
+        await self._db.flush()
+        await self.link_identity(user.id, provider, subject)
+        return user
+
     async def create_session(
         self, user_id: uuid.UUID, token_hash: str, csrf_token: str, expires_at: datetime
     ) -> AuthSession:

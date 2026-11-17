@@ -26,6 +26,7 @@ class GarminNotSupportedError(GarminError):
 
 class DeliveryMethod(StrEnum):
     TRAINING_API = "training_api"
+    INTERVALS = "intervals"
     FIT_DOWNLOAD = "fit_download"
 
 
@@ -67,7 +68,12 @@ class GarminProvider(Protocol):
     async def push_workout(self, workout: Workout, name: str, day: date) -> str: ...
 
 
-def choose_delivery(provider: GarminProvider | None) -> DeliveryMethod:
+def choose_delivery(
+    provider: GarminProvider | None, intervals_available: bool = False
+) -> DeliveryMethod:
+    """Garmin's own Training API first, then intervals.icu, then a file to copy by USB."""
     if provider is not None and provider.can_push_workouts:
         return DeliveryMethod.TRAINING_API
+    if intervals_available:
+        return DeliveryMethod.INTERVALS
     return DeliveryMethod.FIT_DOWNLOAD

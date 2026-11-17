@@ -47,6 +47,7 @@ async def test_stable_prompt_comes_first_so_it_can_be_cached(app, user):
     await run(app, llm, user)
     system = llm.calls[0]["system"]
     assert "מאמן" in system[0]
+    assert "# ספר המאמן" in system[0]  # the playbook is part of the cached prefix
     assert "נועה" not in system[0]
     assert "נועה" in system[1]
 

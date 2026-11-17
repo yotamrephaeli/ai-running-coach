@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ t("goals.title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t("goals.title") }}</h1>
+{% if request.query_params.get("error") %}<div class="alert alert-danger">{{ t("goals.error") }}</div>{% endif %}
+
+{% for g in goals %}
+<article class="card-section goal {% if g.status != 'active' %}goal-archived{% endif %}">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2 class="mb-1">{{ t("race." ~ g.race_type) }} <span class="badge bg-secondary">{{ g.priority|ltr }}</span></h2>
+      {% if g.race_date %}<div class="text-secondary">{{ g.race_date|hebrew_date }}</div>{% endif %}
+      {% if g.target %}<div>{{ t("goals.target", time=g.target)|bidi }}</div>{% endif %}
+      {% if g.description %}<div dir="auto">{{ g.description }}</div>{% endif %}
+    </div>
+    {% if g.status == "active" %}
+    <form method="post" action="/goals/{{ g.id }}/archive">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">{{ t("goals.archive") }}</button>
+    </form>
+    {% else %}
+    <span class="badge bg-dark">{{ t("goals.archived") }}</span>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<p class="text-secondary">{{ t("goals.empty") }}</p>
+{% endfor %}
+
+<section class="card-section">
+  <h2>{{ t("goals.add") }}</h2>
+  <form method="post" action="/goals">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mb-2">
+      <label class="form-label" for="race_type">{{ t("goals.race_type") }}</label>
+      <select class="form-select" id="race_type" name="race_type">
+        {% for r in race_types %}<option value="{{ r }}">{{ t("race." ~ r) }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="mb-2">
+      <label class="form-label" for="race_date">{{ t("goals.race_date") }}</label>
+      <input class="form-control" id="race_date" name="race_date" type="date" dir="ltr">
+    </div>
+    <div class="mb-2">
+      <label class="form-label" for="target_time">{{ t("goals.target_time") }}</label>
+      <input class="form-control" id="target_time" name="target_time" dir="ltr" inputmode="numeric" pattern="\d{1,2}(:\d{2}){1,2}" placeholder="49:30">
+    </div>
+    <div class="mb-2">
+      <label class="form-label" for="priority">{{ t("goals.priority") }}</label>
+      <select class="form-select" id="priority" name="priority">
+        {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">{{ t("goals.description") }}</label>
+      <input class="form-control" id="description" name="description" dir="auto" maxlength="500">
+    </div>
+    <button class="btn btn-primary w-100" type="submit">{{ t("goals.save") }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,14 +1,17 @@
 """One coaching turn: limits, context, the tool loop, and persistence."""
 
+import json
 import logging
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -24,14 +27,19 @@ from coach.db.models import (
     LlmUsage,
     PlannedWorkout,
     User,
+    WeeklyReview,
 )
 from coach.db.repositories import UserScopedRepository
-from coach.services import training
+from coach.services import delivery, review, training
 from coach.web.i18n import t
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system_he.md").read_text(encoding="utf-8")
+_PROMPTS = Path(__file__).parent / "prompts"
+# The persona, then the evidence-graded playbook. Both are stable, so both sit in the cache.
+SYSTEM_PROMPT = "\n\n".join(
+    (_PROMPTS / name).read_text(encoding="utf-8") for name in ("system_he.md", "playbook_he.md")
+)
 _ONBOARDING_FIELDS = ("grammatical_gender", "experience")
 
 
@@ -82,13 +90,27 @@ async def _add_message(
     )
 
 
+def _review_line(review: WeeklyReview | None) -> str | None:
+    if review is None:
+        return None
+    data = json.dumps(review.metrics, ensure_ascii=False, sort_keys=True)
+    return f"סקירת השבוע שהתחיל ב-{review.week_start.isoformat()} (מחושבת בקוד): {data}"
+
+
 def _context_block(
-    user: User, profile: AthleteProfile, today: date, facts: list[str], summary: str | None
+    user: User,
+    profile: AthleteProfile,
+    today: date,
+    facts: list[str],
+    summary: str | None,
+    review: WeeklyReview | None = None,
 ) -> str:
     lines = [
         f"התאריך היום: {today.isoformat()}",
         f"שם הספורטאי: {user.display_name}",
     ]
+    if review_line := _review_line(review):
+        lines.append(review_line)
     missing = [name for name in _ONBOARDING_FIELDS if getattr(profile, name) is None]
     if missing or not profile.weekly_availability.get("days"):
         lines.append("הפרופיל עדיין לא מלא: המשך/י את שיחת ההיכרות.")
@@ -137,10 +159,11 @@ async def run_turn(
     settings: Settings,
     user_id: uuid.UUID,
     text: str,
+    http: httpx.AsyncClient | None = None,
 ) -> AsyncIterator[Event]:
     """Opens its own session, because it outlives the request that started it."""
     async with sessionmaker() as db:
-        async for event in _turn(db, llm, settings, user_id, text.strip()):
+        async for event in _turn(db, llm, settings, user_id, text.strip(), http):
             yield event
 
 
@@ -150,6 +173,7 @@ async def _turn(
     settings: Settings,
     user_id: uuid.UUID,
     text: str,
+    http: httpx.AsyncClient | None,
 ) -> AsyncIterator[Event]:
     user = await db.get(User, user_id)
     if user is None or user.ai_data_consent_at is None:
@@ -170,7 +194,8 @@ async def _turn(
     conversation_id = conversation.id
     today = datetime.now(ZoneInfo(profile.timezone)).date()
     awaiting = await _awaiting_delivery(db, user_id)
-    ctx = ToolContext(db, user_id, settings, today, awaiting, is_confirmation(text))
+    deliverer = partial(delivery.deliver, settings, http, user) if http is not None else None
+    ctx = ToolContext(db, user_id, settings, today, awaiting, is_confirmation(text), deliverer)
 
     await _add_message(db, user_id, conversation_id, "user", text)
     await db.commit()
@@ -179,7 +204,10 @@ async def _turn(
     messages = memory.to_api_messages(history[-settings.llm_context_messages :])
     facts = await memory.memory_facts(db, user_id)
     summary = await memory.get_summary(db, user_id, conversation_id)
-    block = _context_block(user, profile, today, facts, summary.summary if summary else None)
+    latest = await review.latest_review(db, user_id)
+    block = _context_block(
+        user, profile, today, facts, summary.summary if summary else None, latest
+    )
     system = [SYSTEM_PROMPT, block]
     if has_red_flag(text):
         system.append(SAFETY_INSTRUCTION)

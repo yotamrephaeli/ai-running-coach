@@ -39,8 +39,9 @@ from coach.domain.planning import (
     progression_warnings,
 )
 from coach.domain.workouts import Workout
-from coach.integrations.garmin.base import DeliveryMethod, choose_delivery
-from coach.services import training
+from coach.integrations.garmin.base import DeliveryMethod
+from coach.services import run_analysis, training
+from coach.services.delivery import DeliveryResult
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,7 @@ class ToolContext:
     today: date
     awaiting_delivery: frozenset[uuid.UUID] = frozenset()
     user_confirmed: bool = False
+    deliver: Callable[[PlannedWorkout], Awaitable[DeliveryResult]] | None = None
 
 
 class _Input(BaseModel):
@@ -216,7 +218,9 @@ async def _activity_detail(ctx: ToolContext, data: ItemId) -> dict[str, Any]:
     activity = await UserScopedRepository(ctx.db, Activity, ctx.user_id).get(data.id)
     if activity is None:
         raise ToolError("activity_not_found")
-    return _activity_view(activity)
+    profile = await training.get_profile(ctx.db, ctx.user_id)
+    detail = run_analysis.for_coach(run_analysis.analyze(activity, profile))
+    return {**_activity_view(activity), **detail}
 
 
 async def _health_trends(ctx: ToolContext, data: Days) -> dict[str, Any]:
@@ -382,11 +386,12 @@ async def _deliver_workout(ctx: ToolContext, data: ItemId) -> dict[str, Any]:
     if row.id not in ctx.awaiting_delivery or not ctx.user_confirmed:
         row.delivery_status = AWAITING_CONFIRMATION
         return {"status": "needs_athlete_confirmation", "title": row.title, "date": row.day}
-    method = choose_delivery(None)  # Training API delivery arrives with official access
-    row.delivery_method = method.value
-    if method is DeliveryMethod.FIT_DOWNLOAD:
-        row.delivery_status = READY_FOR_DOWNLOAD
-    return {"status": row.delivery_status, "method": method.value}
+    if ctx.deliver is not None:
+        result = await ctx.deliver(row)
+        return {"status": result.status, "method": result.method.value, "note": result.note}
+    row.delivery_method = DeliveryMethod.FIT_DOWNLOAD.value
+    row.delivery_status = READY_FOR_DOWNLOAD
+    return {"status": row.delivery_status, "method": row.delivery_method}
 
 
 async def _remember(ctx: ToolContext, data: RememberFact) -> dict[str, Any]:
@@ -410,7 +415,13 @@ TOOLS = (
     Tool("get_goals", "List the athlete's goals.", NoInput, _get_goals),
     Tool("set_goal", "Add a goal.", SetGoal, _set_goal),
     Tool("get_recent_activities", "List recent activities.", Days, _recent_activities),
-    Tool("get_activity_detail", "Read one activity by id.", ItemId, _activity_detail),
+    Tool(
+        "get_activity_detail",
+        "Read one activity by id, with km splits, HR zone minutes, elevation and cadence "
+        "when the watch file is available.",
+        ItemId,
+        _activity_detail,
+    ),
     Tool(
         "get_health_trends",
         "Daily sleep, HRV, resting HR, stress and Body Battery. Values may be missing.",
@@ -445,7 +456,8 @@ TOOLS = (
     ),
     Tool(
         "deliver_workout",
-        "Prepare a workout for the watch. Needs the athlete's confirmation in a later message.",
+        "Send a workout to the athlete's watch, or prepare a FIT file for USB when sending "
+        "isn't available. Needs the athlete's confirmation in a later message.",
         ItemId,
         _deliver_workout,
     ),

@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "app.name"
-msgstr "מאמן ריצה AI"
+msgstr "YouRun"
 
 msgid "nav.dashboard"
 msgstr "דשבורד"
@@ -138,5 +138,587 @@ msgstr "דשבורד"
 msgid "dashboard.greeting"
 msgstr "שלום, {name}"
 
-msgid "dashboard.placeholder"
-msgstr "המאמן, היעדים ולוח האימונים יופיעו כאן בקרוב."
+msgid "nav.main"
+msgstr "ניווט ראשי"
+
+msgid "nav.calendar"
+msgstr "לוח"
+
+msgid "nav.goals"
+msgstr "יעדים"
+
+msgid "nav.settings"
+msgstr "הגדרות"
+
+msgid "nav.connections"
+msgstr "חיבורים"
+
+msgid "unit.km_short"
+msgstr "ק\"מ"
+
+msgid "unit.hours_short"
+msgstr "שע'"
+
+msgid "unit.bpm"
+msgstr "פעימות"
+
+msgid "unit.meters"
+msgstr "{n} מ'"
+
+msgid "unit.km"
+msgstr "{n} ק\"מ"
+
+msgid "unit.pace"
+msgstr "בקצב {pace}"
+
+msgid "step.warmup"
+msgstr "חימום"
+
+msgid "step.cooldown"
+msgstr "שחרור"
+
+msgid "step.repeat"
+msgstr "{count} × ({steps})"
+
+msgid "dashboard.this_week"
+msgstr "השבוע"
+
+msgid "dashboard.last_week"
+msgstr "בשבוע שעבר: {km} ק\"מ"
+
+msgid "dashboard.acwr_ok"
+msgstr "עומס מאוזן"
+
+msgid "dashboard.acwr_high"
+msgstr "עומס גבוה מהרגיל"
+
+msgid "dashboard.sleep"
+msgstr "שינה אחרונה"
+
+msgid "dashboard.resting_hr"
+msgstr "דופק במנוחה"
+
+msgid "dashboard.next_workouts"
+msgstr "האימונים הבאים"
+
+msgid "dashboard.full_calendar"
+msgstr "ללוח המלא"
+
+msgid "dashboard.no_plan"
+msgstr "עדיין אין תוכנית אימונים."
+
+msgid "dashboard.ask_coach_plan"
+msgstr "לבקש מהמאמן תוכנית"
+
+msgid "dashboard.review_title"
+msgstr "סיכום השבוע שהתחיל ב-{date}"
+
+msgid "dashboard.review_km"
+msgstr "רצת {done} מתוך {planned} ק\"מ מתוכננים."
+
+msgid "dashboard.review_km_no_plan"
+msgstr "רצת {done} ק\"מ. עוד לא הייתה תוכנית לשבוע הזה."
+
+msgid "dashboard.recent_runs"
+msgstr "ריצות אחרונות"
+
+msgid "dashboard.no_runs"
+msgstr "עוד אין ריצות מסונכרנות."
+
+msgid "dashboard.alert.reconnect"
+msgstr "החיבור לגרמין נדחה. צריך ליצור מפתח חדש."
+
+msgid "dashboard.alert.key_expiring"
+msgstr "מפתח הגרמין יפוג בעוד פחות משבוע. כדאי ליצור מפתח חדש ולעדכן אותו."
+
+msgid "review.flag.acwr_high"
+msgstr "העומס עלה מהר מדי ביחס לחודש האחרון."
+
+msgid "review.flag.volume_spike"
+msgstr "הנפח השבועי עלה ביותר מ-10%."
+
+msgid "review.flag.low_adherence"
+msgstr "בוצע פחות מ-70% מהנפח המתוכנן."
+
+msgid "review.flag.short_sleep"
+msgstr "ממוצע השינה היה מתחת ל-7 שעות."
+
+msgid "review.flag.none"
+msgstr "שבוע מאוזן, בלי סימני אזהרה."
+
+msgid "calendar.title"
+msgstr "לוח אימונים"
+
+
+
+
+msgid "calendar.send"
+msgstr "שליחה לשעון"
+
+msgid "calendar.resend"
+msgstr "שליחה מחדש"
+
+msgid "calendar.download"
+msgstr "הורדת קובץ"
+
+msgid "calendar.rest"
+msgstr "מנוחה"
+
+msgid "calendar.done"
+msgstr "בוצע: {km} ק\"מ {duration}"
+
+msgid "calendar.watch_help"
+msgstr "איך מעבירים אימון לשעון?"
+
+msgid "calendar.flash.sent"
+msgstr "האימון נשלח. הוא יופיע בשעון אחרי סנכרון עם Garmin Connect."
+
+msgid "calendar.flash.ready_for_download"
+msgstr "האימון מוכן להורדה כקובץ."
+
+msgid "calendar.flash.workout_not_supported_by_intervals"
+msgstr "את האימון הזה אי אפשר לשלוח אוטומטית. אפשר להוריד אותו כקובץ."
+
+msgid "calendar.flash.intervals_auth_failed"
+msgstr "intervals.icu דחה את המפתח. בינתיים אפשר להוריד את האימון כקובץ."
+
+msgid "calendar.flash.intervals_unavailable"
+msgstr "intervals.icu לא זמין כרגע. אפשר לנסות שוב, או להוריד את האימון כקובץ."
+
+msgid "status.pending"
+msgstr "מתוכנן"
+
+msgid "status.awaiting_confirmation"
+msgstr "ממתין לאישור"
+
+msgid "status.sent"
+msgstr "נשלח לשעון"
+
+msgid "status.ready_for_download"
+msgstr "מוכן להורדה"
+
+msgid "weekday.0"
+msgstr "ראשון"
+
+msgid "weekday.1"
+msgstr "שני"
+
+msgid "weekday.2"
+msgstr "שלישי"
+
+msgid "weekday.3"
+msgstr "רביעי"
+
+msgid "weekday.4"
+msgstr "חמישי"
+
+msgid "weekday.5"
+msgstr "שישי"
+
+msgid "weekday.6"
+msgstr "שבת"
+
+msgid "weekday.short.0"
+msgstr "א'"
+
+msgid "weekday.short.1"
+msgstr "ב'"
+
+msgid "weekday.short.2"
+msgstr "ג'"
+
+msgid "weekday.short.3"
+msgstr "ד'"
+
+msgid "weekday.short.4"
+msgstr "ה'"
+
+msgid "weekday.short.5"
+msgstr "ו'"
+
+msgid "weekday.short.6"
+msgstr "ש'"
+
+msgid "goals.title"
+msgstr "יעדים"
+
+msgid "goals.empty"
+msgstr "עוד אין יעדים. אפשר להוסיף כאן, או לספר למאמן."
+
+msgid "goals.add"
+msgstr "יעד חדש"
+
+msgid "goals.race_type"
+msgstr "סוג"
+
+msgid "goals.race_date"
+msgstr "תאריך"
+
+msgid "goals.target_time"
+msgstr "זמן יעד (שעות:דקות:שניות)"
+
+msgid "goals.priority"
+msgstr "עדיפות"
+
+msgid "goals.description"
+msgstr "תיאור"
+
+msgid "goals.save"
+msgstr "שמירת יעד"
+
+msgid "goals.archive"
+msgstr "העברה לארכיון"
+
+msgid "goals.archived"
+msgstr "בארכיון"
+
+msgid "goals.target"
+msgstr "יעד: {time}"
+
+msgid "goals.error"
+msgstr "לא הצלחתי לשמור. בדקו את התאריך ואת זמן היעד."
+
+msgid "race.5k"
+msgstr "5 ק\"מ"
+
+msgid "race.10k"
+msgstr "10 ק\"מ"
+
+msgid "race.half"
+msgstr "חצי מרתון"
+
+msgid "race.marathon"
+msgstr "מרתון"
+
+msgid "race.other"
+msgstr "אחר"
+
+msgid "connections.title"
+msgstr "חיבורים"
+
+msgid "connections.status"
+msgstr "מצב"
+
+msgid "connections.last_sync"
+msgstr "סנכרון אחרון"
+
+msgid "connections.key_expires"
+msgstr "המפתח בתוקף עד"
+
+msgid "connections.sync_now"
+msgstr "סנכרון עכשיו"
+
+msgid "connections.garmin_none"
+msgstr "גרמין לא מחובר לחשבון הזה."
+
+msgid "connections.intervals_ready"
+msgstr "מחובר. אפשר לשלוח אימונים לשעון מלוח האימונים."
+
+msgid "connections.intervals_none"
+msgstr "לא מחובר. אימונים זמינים להורדה כקובץ."
+
+msgid "connections.state.active"
+msgstr "פעיל"
+
+msgid "connections.state.needs_reauth"
+msgstr "צריך מפתח חדש"
+
+msgid "connections.sync.queued"
+msgstr "הסנכרון התחיל. הנתונים יתעדכנו תוך דקה-שתיים."
+
+msgid "connections.sync.failed"
+msgstr "לא הצלחתי להתחיל סנכרון. נסו שוב בעוד רגע."
+
+msgid "connections.sync.none"
+msgstr "אין חיבור לסנכרן."
+
+msgid "settings.title"
+msgstr "הגדרות"
+
+msgid "settings.saved"
+msgstr "נשמר."
+
+msgid "settings.error"
+msgstr "אחד הערכים לא תקין. לא נשמר דבר."
+
+msgid "settings.gender"
+msgstr "פנייה בלשון"
+
+msgid "settings.gender.male"
+msgstr "זכר"
+
+msgid "settings.gender.female"
+msgstr "נקבה"
+
+msgid "settings.max_hr"
+msgstr "דופק מקסימלי"
+
+msgid "settings.resting_hr"
+msgstr "דופק במנוחה"
+
+msgid "settings.lthr"
+msgstr "דופק סף"
+
+msgid "settings.days"
+msgstr "ימים פנויים לריצה"
+
+msgid "settings.long_run_day"
+msgstr "יום הריצה הארוכה"
+
+msgid "settings.timezone"
+msgstr "אזור זמן"
+
+msgid "settings.save"
+msgstr "שמירה"
+
+msgid "help.title"
+msgstr "העברת אימון לשעון"
+
+msgid "help.send_title"
+msgstr "שליחה אוטומטית"
+
+msgid "help.send_body"
+msgstr "אם intervals.icu מחובר, הכפתור \"שליחה לשעון\" בלוח האימונים שולח את האימון ל-Garmin Connect, ומשם הוא עובר לשעון בסנכרון הבא."
+
+msgid "help.usb_title"
+msgstr "העברה בכבל USB"
+
+msgid "help.usb_1"
+msgstr "בלוח האימונים לחצו על \"הורדת קובץ\"."
+
+msgid "help.usb_2"
+msgstr "חברו את השעון למחשב בכבל USB."
+
+msgid "help.usb_3"
+msgstr "העתיקו את הקובץ לתיקייה"
+
+msgid "help.usb_4"
+msgstr "נתקו את השעון. האימון יופיע ברשימת האימונים."
+
+msgid "help.usb_note"
+msgstr "בחלק מהשעונים החדשים אין גישה לקבצים בכבל. במקרה כזה צריך את השליחה האוטומטית."
+
+msgid "calendar.previous_month"
+msgstr "החודש הקודם"
+
+msgid "calendar.next_month"
+msgstr "החודש הבא"
+
+msgid "calendar.done_short"
+msgstr "בוצע"
+
+msgid "calendar.today"
+msgstr "להיום"
+
+msgid "month.1"
+msgstr "ינואר"
+
+msgid "month.2"
+msgstr "פברואר"
+
+msgid "month.3"
+msgstr "מרץ"
+
+msgid "month.4"
+msgstr "אפריל"
+
+msgid "month.5"
+msgstr "מאי"
+
+msgid "month.6"
+msgstr "יוני"
+
+msgid "month.7"
+msgstr "יולי"
+
+msgid "month.8"
+msgstr "אוגוסט"
+
+msgid "month.9"
+msgstr "ספטמבר"
+
+msgid "month.10"
+msgstr "אוקטובר"
+
+msgid "month.11"
+msgstr "נובמבר"
+
+msgid "month.12"
+msgstr "דצמבר"
+
+msgid "activity.run"
+msgstr "ריצה"
+
+msgid "activity.distance"
+msgstr "מרחק"
+
+msgid "activity.pace"
+msgstr "קצב"
+
+msgid "activity.hr"
+msgstr "דופק ממוצע"
+
+msgid "chart.weekly_title"
+msgstr "ק\"מ שבועי"
+
+msgid "chart.weekly_sub"
+msgstr "{n} השבועות האחרונים"
+
+msgid "chart.bar_tooltip"
+msgstr "שבוע {date}: {km} ק\"מ"
+
+msgid "chart.week"
+msgstr "שבוע"
+
+msgid "activity.title"
+msgstr "ניתוח ריצה"
+
+msgid "activity.back"
+msgstr "חזרה לדשבורד"
+
+msgid "activity.time"
+msgstr "זמן"
+
+msgid "activity.max_hr"
+msgstr "מקסימלי {hr}"
+
+msgid "activity.elevation"
+msgstr "טיפוס מצטבר"
+
+msgid "activity.cadence"
+msgstr "קדנס ממוצע"
+
+msgid "activity.ask_coach"
+msgstr "לשאול את המאמן על הריצה הזו"
+
+msgid "activity.splits"
+msgstr "פיצולים לפי ק\"מ"
+
+msgid "activity.split_km"
+msgstr "ק\"מ"
+
+msgid "activity.hr_short"
+msgstr "דופק"
+
+msgid "activity.gain_short"
+msgstr "טיפוס"
+
+msgid "activity.hr_chart"
+msgstr "דופק לאורך הריצה"
+
+msgid "activity.hr_chart_axis"
+msgstr "ציר אופקי: ק\"מ מתחילת הריצה. ציר אנכי: פעימות לדקה."
+
+msgid "activity.zones"
+msgstr "זמן באזורי דופק"
+
+msgid "activity.zone_minutes"
+msgstr "{minutes} דק' · {share}%"
+
+msgid "activity.zones_need_hr"
+msgstr "כדי לחשב אזורי דופק צריך דופק מקסימלי ודופק במנוחה, או דופק סף, בהגדרות."
+
+msgid "activity.no_detail"
+msgstr "לריצה הזו אין קובץ מפורט מהשעון, ולכן מוצג רק הסיכום."
+
+msgid "unit.per_km"
+msgstr "לק\"מ"
+
+msgid "unit.meters_short"
+msgstr "מ'"
+
+msgid "unit.spm"
+msgstr "צעדים לדקה"
+
+msgid "chat.ask_run"
+msgstr "תנתח לי את הריצה מ-{date}: {km} ק\"מ. מה עבד טוב ומה כדאי לשפר?"
+
+msgid "calendar.analyze"
+msgstr "לניתוח הריצה"
+
+msgid "admin.title"
+msgstr "ניהול משתמשים"
+
+msgid "admin.privacy_note"
+msgstr "נתוני שימוש בלבד, בלי נתוני בריאות ובלי תוכן שיחות. כל כניסה לעמוד נרשמת ביומן."
+
+msgid "admin.users"
+msgstr "רשומים"
+
+msgid "admin.active_week"
+msgstr "פעילים השבוע"
+
+msgid "admin.messages_week"
+msgstr "הודעות השבוע"
+
+msgid "admin.cost_month"
+msgstr "עלות AI ב-30 יום"
+
+msgid "admin.total"
+msgstr "סה\"כ"
+
+msgid "admin.registered"
+msgstr "המשתמשים"
+
+msgid "admin.empty"
+msgstr "עוד אין משתמשים רשומים."
+
+msgid "admin.col.user"
+msgstr "משתמש"
+
+msgid "admin.col.joined"
+msgstr "הצטרף"
+
+msgid "admin.col.last_seen"
+msgstr "התחבר לאחרונה"
+
+msgid "admin.col.garmin"
+msgstr "גרמין"
+
+msgid "admin.col.activities"
+msgstr "פעילויות"
+
+msgid "admin.col.messages"
+msgstr "הודעות למאמן"
+
+msgid "admin.col.cost"
+msgstr "עלות AI ב-30 יום"
+
+msgid "admin.active"
+msgstr "פעיל"
+
+msgid "admin.this_week"
+msgstr "{n} השבוע"
+
+msgid "admin.garmin.active"
+msgstr "מחובר"
+
+msgid "admin.garmin.needs_reauth"
+msgstr "צריך מפתח חדש"
+
+msgid "admin.garmin.none"
+msgstr "לא מחובר"
+
+msgid "connections.threshold_missing"
+msgstr "ב-intervals.icu לא מוגדר קצב סף לריצה, ובלעדיו האימונים מגיעים לשעון בלי יעדי קצב. אפשר להגדיר אותו בהגדרות של Run ב-intervals.icu, או לבקש ממני."
+
+msgid "auth.google"
+msgstr "המשך עם Google"
+
+msgid "auth.or"
+msgstr "או עם אימייל"
+
+msgid "auth.hero.title"
+msgstr "המאמן האישי שלך לריצה"
+
+msgid "auth.hero.sub"
+msgstr "תוכנית שמתאימה את עצמה אליך, ניתוח לכל ריצה, ואימונים שנשלחים ישר לשעון."
+
+msgid "auth.google_consent.title"
+msgstr "עוד צעד אחד, {name}"
+
+msgid "error.google_failed"
+msgstr "ההתחברות עם Google לא הצליחה. נסו שוב."
+
+msgid "error.google_unverified"
+msgstr "חשבון Google הזה לא אימת את כתובת המייל, ולכן אי אפשר להתחבר איתו."

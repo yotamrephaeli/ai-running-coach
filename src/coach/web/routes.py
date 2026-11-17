@@ -22,7 +22,6 @@ from coach.web.deps import (
     Auth,
     get_auth,
     get_db,
-    require_auth,
     verify_csrf,
 )
 from coach.web.templating import render
@@ -32,9 +31,7 @@ MIN_PASSWORD_LENGTH = 10
 router = APIRouter()
 
 
-async def _start_session(
-    request: Request, db: AsyncSession, user_id: uuid.UUID
-) -> RedirectResponse:
+async def start_session(request: Request, db: AsyncSession, user_id: uuid.UUID) -> RedirectResponse:
     settings = request.app.state.settings
     ttl = timedelta(days=settings.session_ttl_days)
     token = new_token()
@@ -83,7 +80,7 @@ async def login(
     if identity is None or identity.password_hash is None:
         burn_password_check(password)
     elif verify_password(identity.password_hash, password):
-        return await _start_session(request, db, identity.user_id)
+        return await start_session(request, db, identity.user_id)
     context = {"error": "error.invalid_login", "email": email}
     return render(request, "login.html", None, context, 400)
 
@@ -132,7 +129,7 @@ async def signup(
     user = await accounts.create_user(
         normalized, display_name.strip(), hash_password(password), datetime.now(UTC)
     )
-    return await _start_session(request, db, user.id)
+    return await start_session(request, db, user.id)
 
 
 @router.post("/logout", dependencies=[Depends(verify_csrf)])
@@ -144,8 +141,3 @@ async def logout(request: Request, db: AsyncSession = Depends(get_db)) -> Redire
     response = RedirectResponse("/login", status_code=303)
     response.delete_cookie(SESSION_COOKIE)
     return response
-
-
-@router.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request, auth: Auth = Depends(require_auth)) -> Response:
-    return render(request, "dashboard.html", auth)

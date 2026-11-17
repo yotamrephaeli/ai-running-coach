@@ -2,8 +2,11 @@ services:
   app:
     build: .
     env_file: .env
+    volumes:
+      - fit_data:/app/data  # run analysis reads the FIT files the worker saves
     ports:
-      - "127.0.0.1:8000:8000"
+      # 127.0.0.1: this computer only. 0.0.0.0: also phones on the same Wi-Fi.
+      - "${APP_BIND:-127.0.0.1}:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -28,6 +31,9 @@ services:
       POSTGRES_USER: coach
       POSTGRES_DB: coach
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      # For pgAdmin or psql on this computer only; 5433 avoids clashing with a local Postgres.
+      - "127.0.0.1:${DB_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
