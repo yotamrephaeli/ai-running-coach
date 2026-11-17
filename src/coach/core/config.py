@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -51,6 +51,20 @@ class Settings(BaseSettings):
     llm_context_messages: int = 30
     llm_daily_message_limit: int = 100
     chat_max_message_chars: int = 4000
+
+    @model_validator(mode="after")
+    def _safe_in_production(self) -> "Settings":
+        """Refuse to start a production server with settings that would leak sessions."""
+        if self.app_env != "prod":
+            return self
+        problems = []
+        if not self.cookie_secure:
+            problems.append("COOKIE_SECURE must be true")
+        if not self.public_base_url.startswith("https://"):
+            problems.append("PUBLIC_BASE_URL must be the site's https:// address")
+        if problems:
+            raise ValueError("unsafe production settings: " + "; ".join(problems))
+        return self
 
     @property
     def allowed_signup_emails(self) -> frozenset[str]:

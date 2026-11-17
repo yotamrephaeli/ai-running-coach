@@ -48,6 +48,9 @@ msgstr "ההרשמה כרגע בהזמנה בלבד."
 msgid "auth.signup.consent"
 msgstr "אני מסכים/ה שנתוני האימון והבריאות שלי יישלחו לספק הבינה המלאכותית (Anthropic) לצורך האימון האישי."
 
+msgid "error.too_many_attempts"
+msgstr "יותר מדי ניסיונות. מטעמי אבטחה, נסו שוב בעוד רבע שעה."
+
 msgid "error.invalid_login"
 msgstr "האימייל או הסיסמה שגויים."
 
@@ -461,6 +464,9 @@ msgstr "הסנכרון התחיל. הנתונים יתעדכנו תוך דקה-�
 
 msgid "connections.sync.failed"
 msgstr "לא הצלחתי להתחיל סנכרון. נסו שוב בעוד רגע."
+
+msgid "connections.sync.wait"
+msgstr "סנכרון כבר התחיל לפני רגע. אפשר לנסות שוב בעוד דקה."
 
 msgid "connections.sync.none"
 msgstr "אין חיבור לסנכרן."

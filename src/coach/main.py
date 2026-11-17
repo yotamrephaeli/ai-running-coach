@@ -1,5 +1,7 @@
 """ASGI application factory."""
 
+import logging
+import traceback
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,6 +18,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from coach.ai.llm_client import AnthropicLLMClient
 from coach.core.config import Settings, get_settings
 from coach.core.logging import configure_logging
+from coach.core.ratelimit import Limits
 from coach.db.session import create_engine, create_sessionmaker
 from coach.web.admin import router as admin_router
 from coach.web.chat import router as chat_router
@@ -29,13 +32,19 @@ from coach.workers.queue import connect, enqueue
 SECURITY_HEADERS = {
     # data: images are Bootstrap's inline form icons
     "Content-Security-Policy": (
-        "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'"
+        "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; "
+        "form-action 'self'; object-src 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
 }
+# Only over HTTPS; a year, so browsers never fall back to plain HTTP.
+HSTS = "max-age=31536000"
 ERROR_KEYS = {403: "error.forbidden", 404: "error.not_found"}
 HTTP_TIMEOUT_SECONDS = 30
+logger = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -65,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = create_sessionmaker(engine)
     app.state.http = http
     app.state.enqueue = enqueue_job
+    app.state.limits = Limits()
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web/static"), "static")
     app.state.llm = AnthropicLLMClient(settings) if settings.anthropic_api_key else None
     app.include_router(router)
@@ -88,8 +98,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as error:
+            # Exception messages can carry SQL parameters or user text, so only the type,
+            # the route and the stack frames are logged, never the message.
+            frames = "".join(traceback.format_tb(error.__traceback__))
+            logger.error("unhandled %s on %s:%s", type(error).__name__, request.url.path, frames)
+            response = render(request, "error.html", None, {"error": "error.generic"}, 500)
         response.headers.update(SECURITY_HEADERS)
+        if settings.cookie_secure:
+            response.headers["Strict-Transport-Security"] = HSTS
         return response
 
     @app.exception_handler(HTTPException)

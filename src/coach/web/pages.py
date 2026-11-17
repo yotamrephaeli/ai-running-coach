@@ -396,6 +396,10 @@ async def sync_now(
     connection = await UserScopedRepository(db, GarminConnection, auth.user.id).first()
     if connection is None:
         return RedirectResponse("/connections?sync=none", 303)
+    limiter = request.app.state.limits.sync_user
+    if limiter.blocked(str(auth.user.id)):
+        return RedirectResponse("/connections?sync=wait", 303)
+    limiter.hit(str(auth.user.id))
     try:
         await request.app.state.enqueue("sync_garmin_user", connection.id)
     except Exception:  # Redis down: tell the athlete instead of failing the page

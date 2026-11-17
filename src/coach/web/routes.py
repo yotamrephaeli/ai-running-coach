@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from coach.core.ratelimit import Limits
 from coach.core.security import (
     burn_password_check,
     hash_password,
@@ -69,6 +70,11 @@ async def login_page(request: Request, auth: Auth | None = Depends(get_auth)) ->
     return render(request, "login.html", None)
 
 
+def client_ip(request: Request) -> str:
+    """Behind the reverse proxy, uvicorn's proxy headers make this the real address."""
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/login", dependencies=[Depends(verify_csrf)])
 async def login(
     request: Request,
@@ -76,11 +82,19 @@ async def login(
     password: str = Form(""),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
-    identity = await AccountRepository(db).find_password_identity(email.strip().lower())
+    limits: Limits = request.app.state.limits
+    email_key, ip = email.strip().lower(), client_ip(request)
+    if limits.login_email.blocked(email_key) or limits.login_ip.blocked(ip):
+        context = {"error": "error.too_many_attempts", "email": email}
+        return render(request, "login.html", None, context, 429)
+    identity = await AccountRepository(db).find_password_identity(email_key)
     if identity is None or identity.password_hash is None:
         burn_password_check(password)
     elif verify_password(identity.password_hash, password):
+        limits.login_email.reset(email_key)
         return await start_session(request, db, identity.user_id)
+    limits.login_email.hit(email_key)
+    limits.login_ip.hit(ip)
     context = {"error": "error.invalid_login", "email": email}
     return render(request, "login.html", None, context, 400)
 
@@ -118,6 +132,13 @@ async def signup(
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     entered = {"email": email, "display_name": display_name}
+    limits: Limits = request.app.state.limits
+    ip = client_ip(request)
+    if limits.signup_ip.blocked(ip):
+        return render(
+            request, "signup.html", None, {"error": "error.too_many_attempts", **entered}, 429
+        )
+    limits.signup_ip.hit(ip)
     error, normalized = _signup_error(email, password, display_name, consent)
     if error:
         return render(request, "signup.html", None, {"error": error, **entered}, 400)
