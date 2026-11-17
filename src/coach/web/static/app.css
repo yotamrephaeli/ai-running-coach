@@ -125,7 +125,9 @@ body.has-tabs {
   z-index: 10;
   display: flex;
   align-items: center;
-  height: var(--topbar-h);
+  /* installed on iPhone, the status bar sits over the page */
+  height: calc(var(--topbar-h) + env(safe-area-inset-top));
+  padding-block-start: env(safe-area-inset-top);
   background: var(--bs-body-bg);
   border-block-end: 1px solid var(--bs-border-color);
 }
@@ -149,8 +151,11 @@ body.has-tabs {
   color: #fff;
   font-weight: 700;
   font-style: italic;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   transform: skewX(-6deg);
+  /* Heebo stops at 700 here; an outline in each letter's own color reads as black weight */
+  -webkit-text-stroke: 0.05em currentcolor;
+  paint-order: stroke fill;
 }
 
 .logo-you {
@@ -923,7 +928,10 @@ a.activity:hover {
   display: flex;
   flex-direction: column;
   max-width: 760px;
-  height: calc(100dvh - var(--topbar-h) - var(--tabbar-h) - env(safe-area-inset-bottom));
+  height: calc(
+    100dvh - var(--topbar-h) - env(safe-area-inset-top) - var(--tabbar-h) -
+      env(safe-area-inset-bottom)
+  );
   padding-block: 0.75rem;
 }
 
@@ -1044,7 +1052,7 @@ a.activity:hover {
   }
 
   .chat-page {
-    height: calc(100dvh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top));
   }
 
   .auth-card {

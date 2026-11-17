@@ -67,6 +67,19 @@ class ToolContext:
     awaiting_delivery: frozenset[uuid.UUID] = frozenset()
     user_confirmed: bool = False
     deliver: Callable[[PlannedWorkout], Awaitable[DeliveryResult]] | None = None
+    withdraw: Callable[[PlannedWorkout], Awaitable[None]] | None = None
+
+
+async def _withdraw_from_watch(ctx: ToolContext, rows: list[PlannedWorkout]) -> int:
+    """Past days stay in intervals.icu as history; only coming workouts are removed."""
+    if ctx.withdraw is None:
+        return 0
+    removed = 0
+    for row in rows:
+        if row.remote_event_id is not None and row.day >= ctx.today:
+            await ctx.withdraw(row)
+            removed += row.remote_event_id is None
+    return removed
 
 
 class _Input(BaseModel):
@@ -335,8 +348,12 @@ async def _generate_plan(ctx: ToolContext, data: GeneratePlan) -> dict[str, Any]
         draft = generate_plan(request)
     except PlanError as error:
         raise ToolError(error.code) from error
+    old_plan = await training.active_plan(ctx.db, ctx.user_id)
+    old_rows = await training.plan_workouts(ctx.db, ctx.user_id, old_plan) if old_plan else []
     plan = await training.save_plan(ctx.db, ctx.user_id, goal, draft)
+    removed = await _withdraw_from_watch(ctx, old_rows)
     return {
+        "removed_from_watch": removed,
         "plan_id": plan.id,
         "weeks": len(draft.weeks),
         "start": plan.start_date,
@@ -357,6 +374,8 @@ async def _require_workout(ctx: ToolContext, workout_id: uuid.UUID) -> PlannedWo
 
 async def _modify_workout(ctx: ToolContext, data: ModifyWorkout) -> dict[str, Any]:
     row = await _require_workout(ctx, data.id)
+    # The watch must not keep the old version; sending the new one needs the athlete's OK.
+    removed = await _withdraw_from_watch(ctx, [row])
     if data.new_date is not None:
         row.day = data.new_date
     if data.title is not None:
@@ -364,7 +383,7 @@ async def _modify_workout(ctx: ToolContext, data: ModifyWorkout) -> dict[str, An
     if data.workout is not None:
         row.steps = data.workout.model_dump(mode="json")
     row.delivery_status = "pending"  # a delivered file no longer matches this workout
-    return _workout_view(row)
+    return {**_workout_view(row), "removed_from_watch": bool(removed)}
 
 
 async def _create_workout(ctx: ToolContext, data: CreateWorkout) -> dict[str, Any]:

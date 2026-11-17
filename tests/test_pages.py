@@ -278,3 +278,18 @@ async def test_logo_and_favicon(client: AsyncClient):
     assert 'class="logo"' in (await client.get("/dashboard")).text
     favicon = await client.get("/static/favicon.svg")
     assert favicon.status_code == 200
+
+
+async def test_site_can_be_installed_on_a_phone(client: AsyncClient):
+    page = (await client.get("/login")).text
+    assert 'rel="manifest" href="/static/manifest.webmanifest"' in page
+    assert 'rel="apple-touch-icon"' in page
+    manifest = (await client.get("/static/manifest.webmanifest")).json()
+    assert (manifest["name"], manifest["display"], manifest["dir"]) == (
+        "YouRun",
+        "standalone",
+        "rtl",
+    )
+    for icon in manifest["icons"]:
+        assert (await client.get(icon["src"])).status_code == 200
+    assert any(icon["purpose"] == "maskable" for icon in manifest["icons"])
