@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
+from starlette.middleware.sessions import SessionMiddleware
 
 from coach.ai.llm_client import AnthropicLLMClient
 from coach.core.config import Settings, get_settings
@@ -18,6 +19,8 @@ from coach.core.logging import configure_logging
 from coach.db.session import create_engine, create_sessionmaker
 from coach.web.admin import router as admin_router
 from coach.web.chat import router as chat_router
+from coach.web.google_auth import build_client
+from coach.web.google_auth import router as google_router
 from coach.web.pages import router as pages_router
 from coach.web.routes import router
 from coach.web.templating import render
@@ -68,6 +71,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(pages_router)
     app.include_router(chat_router)
     app.include_router(admin_router)
+    app.include_router(google_router)
+    app.state.google = build_client(settings)
+    if settings.oauth_state_secret is not None:
+        # Holds only OAuth state and a pending Google signup, for ten minutes.
+        app.add_middleware(
+            SessionMiddleware,
+            secret_key=settings.oauth_state_secret.get_secret_value(),
+            session_cookie="coach_oauth",
+            max_age=600,
+            same_site="lax",
+            https_only=settings.cookie_secure,
+        )
 
     @app.middleware("http")
     async def security_headers(

@@ -10,12 +10,14 @@ dependencies = [
     "argon2-cffi>=25.1.0",
     "arq>=0.28.0",
     "asyncpg>=0.32.0",
+    "authlib>=1.9.8",
     "babel>=2.18.0",
     "cryptography>=50.0.2",
     "email-validator>=2.3.0",
     "fastapi>=0.162.0",
     "garmin-fit-sdk>=21.218.0",
     "httpx>=0.28.1",
+    "itsdangerous>=2.2.0",
     "jinja2>=3.1.6",
     "pydantic>=2.14.2",
     "pydantic-settings>=2.16.2",
@@ -66,7 +68,7 @@ files = ["src"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*"]
+module = ["arq.*", "authlib.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
