@@ -701,3 +701,24 @@ msgstr "לא מחובר"
 
 msgid "connections.threshold_missing"
 msgstr "ב-intervals.icu לא מוגדר קצב סף לריצה, ובלעדיו האימונים מגיעים לשעון בלי יעדי קצב. אפשר להגדיר אותו בהגדרות של Run ב-intervals.icu, או לבקש ממני."
+
+msgid "auth.google"
+msgstr "המשך עם Google"
+
+msgid "auth.or"
+msgstr "או עם אימייל"
+
+msgid "auth.hero.title"
+msgstr "המאמן האישי שלך לריצה"
+
+msgid "auth.hero.sub"
+msgstr "תוכנית שמתאימה את עצמה אליך, ניתוח לכל ריצה, ואימונים שנשלחים ישר לשעון."
+
+msgid "auth.google_consent.title"
+msgstr "עוד צעד אחד, {name}"
+
+msgid "error.google_failed"
+msgstr "ההתחברות עם Google לא הצליחה. נסו שוב."
+
+msgid "error.google_unverified"
+msgstr "חשבון Google הזה לא אימת את כתובת המייל, ולכן אי אפשר להתחבר איתו."

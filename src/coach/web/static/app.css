@@ -773,6 +773,91 @@ a.activity:hover {
   box-shadow: var(--shadow);
 }
 
+/* Sign in and sign up */
+
+.auth-wrap {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.auth-hero h1 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-hero h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  margin-block-start: 0.6rem;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.auth-hero p {
+  color: var(--bs-secondary-color);
+  font-size: 1.05rem;
+}
+
+.auth-wrap .auth-card {
+  width: 100%;
+  margin-block-start: 0;
+}
+
+.google-btn {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: #1f1f1f;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #747775;
+}
+
+.google-btn:hover {
+  background: #f2f4f7;
+}
+
+.google-g {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-divider {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-block: 1rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--bs-border-color);
+}
+
+@media (min-width: 992px) {
+  .auth-wrap {
+    grid-template-columns: 1fr 420px;
+    align-items: center;
+    min-height: calc(100dvh - var(--topbar-h) - 4rem);
+  }
+
+  .auth-hero h1 {
+    font-size: 2.8rem;
+  }
+}
+
 /* Chat */
 
 .chat-page {
