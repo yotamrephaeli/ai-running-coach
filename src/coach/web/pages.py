@@ -23,10 +23,11 @@ from coach.db.repositories import UserScopedRepository
 from coach.domain.physiology import format_duration, format_pace
 from coach.domain.planning import week_start
 from coach.domain.workouts import Workout
+from coach.integrations.intervals import IntervalsError
 from coach.services import delivery, review, run_analysis, training
 from coach.services.garmin_sync import key_expires_soon
 from coach.web.charts import line_chart, weekly_chart
-from coach.web.deps import Auth, get_db, require_auth, verify_csrf
+from coach.web.deps import Auth, get_db, is_admin, require_auth, verify_csrf
 from coach.web.templating import render
 from coach.web.workout_view import summarize
 
@@ -371,11 +372,18 @@ async def connections(
     connection = await UserScopedRepository(db, GarminConnection, auth.user.id).first()
     profile = await training.get_profile(db, auth.user.id)
     await db.commit()
+    client = delivery.intervals_client(settings, auth.user, request.app.state.http)
+    threshold_missing = False
+    if client is not None:
+        try:
+            threshold_missing = not await client.run_threshold_pace_set()
+        except IntervalsError:
+            logger.warning("could not read intervals.icu sport settings")
     context = {
         "garmin": connection,
         "key_expiring": key_expires_soon(settings, _today(profile)),
-        "intervals_ready": delivery.intervals_client(settings, auth.user, request.app.state.http)
-        is not None,
+        "intervals_ready": client is not None,
+        "threshold_missing": threshold_missing,
         "flash": request.query_params.get("sync"),
     }
     return render(request, "connections.html", auth, context)
@@ -408,6 +416,7 @@ async def settings_page(
         "long_run_day": profile.weekly_availability.get("long_run_day"),
         "weekdays": WEEKDAYS,
         "saved": request.query_params.get("saved"),
+        "is_admin": is_admin(request, auth),
     }
     return render(request, "settings.html", auth, context)
 

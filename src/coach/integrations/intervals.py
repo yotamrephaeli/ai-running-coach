@@ -100,7 +100,8 @@ class IntervalsClient:
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._auth = ("API_KEY", api_key.get_secret_value())
-        self._events_url = f"{base_url.rstrip('/')}/athlete/{athlete_id}/events"
+        self._athlete_url = f"{base_url.rstrip('/')}/athlete/{athlete_id}"
+        self._events_url = f"{self._athlete_url}/events"
         self._client = client
         self._sleep = sleep
 
@@ -175,3 +176,11 @@ class IntervalsClient:
         response = await self._request("DELETE", f"{self._events_url}/{event_id}")
         if response.status_code not in (200, 204, 404):
             raise IntervalsError(f"intervals.icu returned {response.status_code}")
+
+    async def run_threshold_pace_set(self) -> bool:
+        """Without a Run threshold pace, intervals.icu drops pace targets on the way to Garmin."""
+        response = await self._request("GET", f"{self._athlete_url}/sport-settings")
+        if response.status_code != 200:
+            raise IntervalsError(f"intervals.icu returned {response.status_code}")
+        runs = [s for s in response.json() if "Run" in (s.get("types") or [])]
+        return any(s.get("threshold_pace") for s in runs)

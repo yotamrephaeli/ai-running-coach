@@ -635,3 +635,69 @@ msgstr "תנתח לי את הריצה מ-{date}: {km} ק\"מ. מה עבד טוב
 
 msgid "calendar.analyze"
 msgstr "לניתוח הריצה"
+
+msgid "admin.title"
+msgstr "ניהול משתמשים"
+
+msgid "admin.privacy_note"
+msgstr "נתוני שימוש בלבד, בלי נתוני בריאות ובלי תוכן שיחות. כל כניסה לעמוד נרשמת ביומן."
+
+msgid "admin.users"
+msgstr "רשומים"
+
+msgid "admin.active_week"
+msgstr "פעילים השבוע"
+
+msgid "admin.messages_week"
+msgstr "הודעות השבוע"
+
+msgid "admin.cost_month"
+msgstr "עלות AI ב-30 יום"
+
+msgid "admin.total"
+msgstr "סה\"כ"
+
+msgid "admin.registered"
+msgstr "המשתמשים"
+
+msgid "admin.empty"
+msgstr "עוד אין משתמשים רשומים."
+
+msgid "admin.col.user"
+msgstr "משתמש"
+
+msgid "admin.col.joined"
+msgstr "הצטרף"
+
+msgid "admin.col.last_seen"
+msgstr "התחבר לאחרונה"
+
+msgid "admin.col.garmin"
+msgstr "גרמין"
+
+msgid "admin.col.activities"
+msgstr "פעילויות"
+
+msgid "admin.col.messages"
+msgstr "הודעות למאמן"
+
+msgid "admin.col.cost"
+msgstr "עלות AI ב-30 יום"
+
+msgid "admin.active"
+msgstr "פעיל"
+
+msgid "admin.this_week"
+msgstr "{n} השבוע"
+
+msgid "admin.garmin.active"
+msgstr "מחובר"
+
+msgid "admin.garmin.needs_reauth"
+msgstr "צריך מפתח חדש"
+
+msgid "admin.garmin.none"
+msgstr "לא מחובר"
+
+msgid "connections.threshold_missing"
+msgstr "ב-intervals.icu לא מוגדר קצב סף לריצה, ובלעדיו האימונים מגיעים לשעון בלי יעדי קצב. אפשר להגדיר אותו בהגדרות של Run ב-intervals.icu, או לבקש ממני."

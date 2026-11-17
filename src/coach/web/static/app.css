@@ -467,6 +467,61 @@ a.activity:hover {
   background: var(--surface-2);
 }
 
+/* Admin: a table on wide screens, one card per user on phones */
+
+.admin-table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.admin-table th {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tr {
+    display: block;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--bs-border-color);
+  }
+
+  .admin-table td {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .admin-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+  }
+
+  .admin-table td.num {
+    text-align: start;
+  }
+
+  /* a second line (this week, last sync) drops under the value instead of splitting the row */
+  .admin-table td {
+    flex-wrap: wrap;
+  }
+
+  .admin-table td > .small {
+    flex-basis: 100%;
+    text-align: end;
+  }
+}
+
 /* Activity feed, Strava style */
 
 .activity {

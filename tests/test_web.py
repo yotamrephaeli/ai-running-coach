@@ -28,6 +28,7 @@ DYNAMIC_KEYS = {
     "connections.state.": ["active", "needs_reauth"],
     "workout.": ["easy", "long", "tempo", "intervals", "race"],
     "month.": [str(m) for m in range(1, 13)],
+    "admin.garmin.": ["active", "needs_reauth"],
 }
 NOT_HEBREW = {"step.repeat"}  # only a count, a symbol and the steps
 

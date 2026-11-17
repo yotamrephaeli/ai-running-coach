@@ -24,6 +24,7 @@
   <h2>intervals.icu</h2>
   {% if intervals_ready %}
   <p>{{ t("connections.intervals_ready") }}</p>
+  {% if threshold_missing %}<div class="alert alert-warning">{{ t("connections.threshold_missing") }}</div>{% endif %}
   {% else %}
   <p class="text-secondary">{{ t("connections.intervals_none") }}</p>
   {% endif %}
