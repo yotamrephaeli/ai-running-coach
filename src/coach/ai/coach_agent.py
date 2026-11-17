@@ -253,6 +253,9 @@ async def _turn(
         yield Event("error", t("chat.error.llm"))
         return
 
+    if not reply.strip():  # e.g. the model acted with tools and then stopped without a word
+        reply = t("chat.error.empty")
+        yield Event("text", reply)
     await _add_message(db, user_id, conversation_id, "assistant", reply)
     await _record_usage(db, user_id, llm.model, total)
     await db.commit()

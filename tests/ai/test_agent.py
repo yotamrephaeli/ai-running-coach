@@ -203,3 +203,25 @@ async def test_delivery_cannot_complete_in_one_turn(app, db, user):
     await run(app, llm, user, "כן")
     await db.refresh(row)
     assert row.delivery_status == "ready_for_download"
+
+
+async def test_empty_reply_after_tools_is_never_stored_blank(app, db, user):
+    llm = FakeLLM(tool_turn("get_goals", {}), text_turn(""))
+    events = await run(app, llm, user)
+    assert kinds(events) == ["text", "done"]
+    role, text = (await stored(db))[-1]
+    assert role == "assistant"
+    assert text.strip()
+
+
+async def test_blank_message_in_history_is_skipped(app, db, user):
+    """An empty reply saved before the fix must not break every later request."""
+    await run(app, FakeLLM(text_turn("x")), user)
+    row = (await db.scalars(select(ChatMessage).where(ChatMessage.role == "assistant"))).one()
+    row.content = [{"type": "text", "text": ""}]
+    await db.commit()
+    llm = FakeLLM(text_turn("y"))
+    await run(app, llm, user, "שוב")
+    sent = llm.calls[0]["messages"]
+    assert all(block["text"] for message in sent for block in message["content"])
+    assert [m["role"] for m in sent] == ["user", "user"]
