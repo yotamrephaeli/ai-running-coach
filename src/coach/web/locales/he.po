@@ -761,3 +761,169 @@ msgstr "ההתחברות עם Google לא הצליחה. נסו שוב."
 
 msgid "error.google_unverified"
 msgstr "חשבון Google הזה לא אימת את כתובת המייל, ולכן אי אפשר להתחבר איתו."
+
+msgid "account.title"
+msgstr "הנתונים שלך"
+
+msgid "account.intro"
+msgstr "הנתונים שייכים לך. אפשר להוריד עותק מלא שלהם, או למחוק את החשבון וכל מה שבו."
+
+msgid "account.export"
+msgstr "הורדת כל הנתונים שלי"
+
+msgid "account.delete.title"
+msgstr "מחיקת החשבון"
+
+msgid "account.delete.explain"
+msgstr "המחיקה סופית ואי אפשר לבטל אותה. יימחקו הפרופיל, הריצות וקבצי ה־FIT, התוכניות, השיחות עם המאמן וכל מה שהמאמן זכר. אימונים עתידיים שנשלחו לשעון יוסרו ממנו. כדאי להוריד קודם עותק של הנתונים."
+
+msgid "account.delete.type_email"
+msgstr "לאישור, הקלידו את כתובת האימייל של החשבון"
+
+msgid "account.delete.submit"
+msgstr "מחיקת החשבון לצמיתות"
+
+msgid "account.delete.mismatch"
+msgstr "כתובת האימייל לא תאמה, ולכן החשבון לא נמחק."
+
+msgid "auth.account_deleted"
+msgstr "החשבון וכל הנתונים שבו נמחקו."
+
+msgid "export.readme"
+msgstr ""
+"העותק המלא של הנתונים שלך ב־YouRun.\n"
+"\n"
+"data.json: כל הנתונים, טבלה לכל סוג מידע.\n"
+"fit/: קובצי הריצות המקוריים מ־Garmin.\n"
+"\n"
+"לא נכללים: סיסמה, מפתחות חיבור מוצפנים וחיבורי התחברות פעילים.\n"
+
+msgid "privacy.link"
+msgstr "מדיניות הפרטיות"
+
+msgid "privacy.title"
+msgstr "מדיניות פרטיות"
+
+msgid "privacy.updated"
+msgstr "עודכן לאחרונה: {date}"
+
+msgid "privacy.intro"
+msgstr "YouRun הוא מאמן ריצה אישי. כדי לאמן אותך הוא צריך את נתוני הריצה והבריאות שלך, ולכן חשוב לנו לפרט בדיוק מה נשמר, למה, ומי עוד רואה את זה. הנתונים שלך שייכים לך: אפשר להוריד אותם או למחוק אותם בכל רגע."
+
+msgid "privacy.collect.title"
+msgstr "מה אנחנו שומרים"
+
+msgid "privacy.collect.1"
+msgstr "חשבון: כתובת אימייל, שם תצוגה, ותאריך ההסכמה לשליחת נתונים למאמן. סיסמה נשמרת רק כגיבוב חד־כיווני (Argon2), ואף אחד לא יכול לקרוא אותה."
+
+msgid "privacy.collect.2"
+msgstr "התחברות עם Google: המזהה שלך ב־Google, כתובת האימייל המאומתת והשם. אנחנו לא מקבלים גישה לשום דבר אחר בחשבון Google שלך."
+
+msgid "privacy.collect.3"
+msgstr "נתוני Garmin שבחרת לחבר: ריצות ואימונים (מרחק, זמן, דופק, קצב, וקובצי FIT מלאים), ונתונים יומיים: שינה, HRV, דופק במנוחה, מתח ו־Body Battery."
+
+msgid "privacy.collect.4"
+msgstr "פרופיל ספורטאי: דופק מקסימלי ובמנוחה, דופק סף, ימי אימון, ניסיון, היסטוריית פציעות ומין דקדוקי לפנייה נכונה."
+
+msgid "privacy.collect.5"
+msgstr "יעדים, תוכניות אימון, אימונים מתוכננים וסקירות שבועיות."
+
+msgid "privacy.collect.6"
+msgstr "השיחות עם המאמן, סיכומי שיחה, ועובדות שהמאמן בחר לזכור עליך (למשל פציעה או העדפה)."
+
+msgid "privacy.collect.7"
+msgstr "נתוני שימוש: כמה הודעות נשלחו ועלות השימוש במודל, ויומן פעולות מינימלי (למשל ייצוא נתונים). היומן לא כולל תוכן שיחות."
+
+msgid "privacy.use.title"
+msgstr "למה אנחנו משתמשים בזה"
+
+msgid "privacy.use.1"
+msgstr "כדי לבנות ולהתאים תוכנית אימונים, לנתח ריצות ולענות לך בצ'אט על סמך הנתונים האמיתיים שלך."
+
+msgid "privacy.use.2"
+msgstr "כדי לשלוח אימונים לשעון, ורק אחרי שאישרת זאת במפורש."
+
+msgid "privacy.use.3"
+msgstr "אנחנו לא מוכרים נתונים, לא מציגים פרסומות ולא משתמשים בכלי מעקב או אנליטיקה."
+
+msgid "privacy.share.title"
+msgstr "מי עוד מקבל נתונים"
+
+msgid "privacy.share.1"
+msgstr "Anthropic (מפעילת Claude, המודל שמאחורי המאמן): בכל הודעה בצ'אט נשלחים ההודעה, היסטוריית השיחה, הפרופיל ונתוני האימון שהמאמן צריך כדי לענות. זה קורה רק אחרי שהסכמת לכך בהרשמה, והשימוש בנתונים כפוף לתנאים ולמדיניות הפרטיות של Anthropic."
+
+msgid "privacy.share.2"
+msgstr "Garmin: ממנה מגיעים נתוני הריצה, דרך החיבור שאישרת. אנחנו לא שולחים אליה מידע עליך."
+
+msgid "privacy.share.3"
+msgstr "intervals.icu: משמש רק כדי להעביר אימונים מתוכננים לשעון, ורק אחרי שאישרת. נשלחים מבנה האימון, התאריך והקצבים, בלי נתוני בריאות."
+
+msgid "privacy.share.4"
+msgstr "Google: רק אם בחרת להתחבר דרכה, ורק לצורך זיהוי."
+
+msgid "privacy.share.5"
+msgstr "ספק האחסון שמריץ את השרת ואת מסד הנתונים. הוא לא משתמש בנתונים לשום מטרה אחרת."
+
+msgid "privacy.security.title"
+msgstr "איך הנתונים מוגנים"
+
+msgid "privacy.security.1"
+msgstr "כל התעבורה מוצפנת ב־HTTPS."
+
+msgid "privacy.security.2"
+msgstr "מפתחות הגישה ל־Garmin נשמרים מוצפנים. סיסמאות נשמרות כגיבוב חד־כיווני בלבד."
+
+msgid "privacy.security.3"
+msgstr "כל משתמש רואה רק את הנתונים שלו. גם מנהל האתר רואה רק נתוני שימוש כלליים, בלי תוכן שיחות ובלי נתוני בריאות, וכל צפייה כזו נרשמת."
+
+msgid "privacy.security.4"
+msgstr "היומנים הטכניים של השרת לא כוללים תוכן שיחות, נתוני בריאות או סיסמאות."
+
+msgid "privacy.cookies.title"
+msgstr "עוגיות"
+
+msgid "privacy.cookies.1"
+msgstr "אנחנו משתמשים רק בעוגיות הכרחיות: עוגיית התחברות, עוגיית הגנה מפני זיוף בקשות (CSRF), ועוגייה קצרה של עשר דקות בזמן התחברות עם Google."
+
+msgid "privacy.cookies.2"
+msgstr "אין עוגיות פרסום, מעקב או אנליטיקה, ואין סקריפטים של צד שלישי."
+
+msgid "privacy.rights.title"
+msgstr "הזכויות שלך"
+
+msgid "privacy.rights.1"
+msgstr "עיון והורדה: בהגדרות, תחת \"הנתונים שלך\", אפשר להוריד קובץ עם כל הנתונים וקובצי הריצות המקוריים."
+
+msgid "privacy.rights.2"
+msgstr "תיקון: את הפרופיל, היעדים וההעדפות אפשר לעדכן בהגדרות או דרך המאמן."
+
+msgid "privacy.rights.3"
+msgstr "מחיקה: בהגדרות אפשר למחוק את החשבון. המחיקה מיידית וסופית, וכוללת את כל הנתונים, הקבצים והשיחות. אימונים עתידיים שנשלחו לשעון יוסרו ממנו."
+
+msgid "privacy.retention.title"
+msgstr "כמה זמן הנתונים נשמרים"
+
+msgid "privacy.retention.1"
+msgstr "כל עוד החשבון פעיל. אחרי מחיקת החשבון הנתונים נמחקים מיד ממסד הנתונים הפעיל."
+
+msgid "privacy.retention.2"
+msgstr "עותקי גיבוי של השרת, אם קיימים, מתחלפים באופן שוטף ונמחקים לאחר פרק זמן מוגבל."
+
+msgid "privacy.health.title"
+msgstr "המאמן אינו רופא"
+
+msgid "privacy.health.1"
+msgstr "YouRun נותן המלצות אימון ולא ייעוץ רפואי. בכל תסמין מדאיג, כמו כאב בחזה, סחרחורת או כאב חד ומתמשך, יש לפנות לגורם רפואי. במצב חירום: מד\"א 101."
+
+msgid "privacy.contact.title"
+msgstr "יצירת קשר"
+
+msgid "privacy.contact.email"
+msgstr "לשאלות או לבקשות בנושא פרטיות:"
+
+msgid "privacy.contact.none"
+msgstr "לשאלות או לבקשות בנושא פרטיות, פנו למנהל האתר."
+
+msgid "auth.signup.privacy"
+msgstr "פרטים מלאים במדיניות הפרטיות"
+

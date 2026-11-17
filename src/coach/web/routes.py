@@ -1,7 +1,7 @@
 """Server-rendered pages: authentication and the dashboard shell."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, Form, Request
@@ -53,6 +53,29 @@ async def start_session(request: Request, db: AsyncSession, user_id: uuid.UUID) 
     return response
 
 
+PRIVACY_UPDATED = date(2026, 11, 17)
+PRIVACY_SECTIONS = [  # (section, number of items); text lives in he.po
+    ("collect", 7),
+    ("use", 3),
+    ("share", 5),
+    ("security", 4),
+    ("cookies", 2),
+    ("rights", 3),
+    ("retention", 2),
+    ("health", 1),
+]
+
+
+@router.get("/privacy", response_class=HTMLResponse)
+async def privacy(request: Request, auth: Auth | None = Depends(get_auth)) -> Response:
+    context = {
+        "sections": PRIVACY_SECTIONS,
+        "updated": PRIVACY_UPDATED,
+        "contact": request.app.state.settings.privacy_contact_email,
+    }
+    return render(request, "privacy.html", auth, context)
+
+
 @router.get("/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
@@ -67,7 +90,10 @@ async def home(auth: Auth | None = Depends(get_auth)) -> RedirectResponse:
 async def login_page(request: Request, auth: Auth | None = Depends(get_auth)) -> Response:
     if auth:
         return RedirectResponse("/dashboard", status_code=303)
-    return render(request, "login.html", None)
+    deleted = request.query_params.get("deleted") == "1"
+    return render(
+        request, "login.html", None, {"notice": "auth.account_deleted" if deleted else None}
+    )
 
 
 def client_ip(request: Request) -> str:

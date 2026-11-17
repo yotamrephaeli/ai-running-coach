@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     oauth_state_secret: SecretStr | None = None  # signs the short-lived OAuth state cookie
     public_base_url: str = ""  # e.g. https://coach.example.com; empty: taken from the request
     cookie_secure: bool = True
+    privacy_contact_email: str = ""  # shown on the privacy page; empty hides the line
 
     garmin_personal_api_key: SecretStr | None = None
     garmin_personal_user_email: str = ""
