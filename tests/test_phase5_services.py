@@ -163,3 +163,22 @@ async def test_weekly_review_is_idempotent_and_scoped(db):
     assert first.id == again.id
     assert first.metrics["done_km"] == 0
     assert (await review.latest_review(db, b.id)) is None
+
+
+async def test_withdraw_deletes_the_event_and_resets_the_workout(db, settings):
+    owner = await make_user(db, OWNER)
+    row = await make_workout(db, owner, easy_run(8, ZONES))
+    row.remote_event_id, row.delivery_status = "55", "sent"
+    http, seen = fake_http()
+    await delivery.withdraw(intervals_settings(settings), http, owner, row)
+    assert [(r.method, r.url.path) for r in seen] == [("DELETE", "/api/v1/athlete/i1/events/55")]
+    assert (row.remote_event_id, row.delivery_status) == (None, "pending")
+
+
+async def test_failed_withdraw_keeps_the_event_id_for_a_retry(db, settings):
+    owner = await make_user(db, OWNER)
+    row = await make_workout(db, owner, easy_run(8, ZONES))
+    row.remote_event_id, row.delivery_status = "55", "sent"
+    http, _ = fake_http(status=400)
+    await delivery.withdraw(intervals_settings(settings), http, owner, row)
+    assert (row.remote_event_id, row.delivery_status) == ("55", "sent")

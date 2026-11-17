@@ -89,7 +89,10 @@ async def deliver(
 async def withdraw(
     settings: Settings, http: httpx.AsyncClient, user: User, row: PlannedWorkout
 ) -> None:
-    """Removes a sent copy, e.g. when the workout is deleted from the plan."""
+    """Removes the sent copy, so the watch drops a workout that left or changed in the plan.
+
+    intervals.icu passes the deletion on to Garmin at its next sync.
+    """
     client = intervals_client(settings, user, http)
     if client is None or row.remote_event_id is None:
         return
@@ -99,6 +102,8 @@ async def withdraw(
         logger.warning("could not remove intervals.icu event for user %s", user.id)
         return
     row.remote_event_id = None
+    if row.delivery_status == SENT:
+        row.delivery_status = "pending"
 
 
 def fit_file(row: PlannedWorkout) -> tuple[str, bytes]:

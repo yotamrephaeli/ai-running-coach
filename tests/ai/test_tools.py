@@ -324,3 +324,46 @@ async def test_delivery_needs_a_clear_yes_in_a_later_message(db, settings, users
     yes = context(db, settings, a, awaiting_delivery=awaiting, user_confirmed=True)
     assert (await call(yes, "deliver_workout", id=str(row.id)))["status"] == "ready_for_download"
     assert row.delivery_method == "fit_download"
+
+
+def fake_withdraw(removed: list[PlannedWorkout]):
+    async def withdraw(row: PlannedWorkout) -> None:
+        removed.append(row)
+        row.remote_event_id = None
+
+    return withdraw
+
+
+async def test_new_plan_takes_coming_sent_workouts_off_the_watch(db, settings, users):
+    a, _ = users
+    removed: list[PlannedWorkout] = []
+    ctx = context(db, settings, a, withdraw=fake_withdraw(removed))
+    goal_id = await make_goal(ctx)
+    args = {
+        "goal_id": goal_id,
+        "recent_race_distance_meters": 5000,
+        "recent_race_seconds": 1500,
+        "current_weekly_km": 30,
+    }
+    await execute_tool(ctx, "generate_training_plan", args)
+    rows = list((await db.scalars(select(PlannedWorkout).order_by(PlannedWorkout.day))).all())
+    coming, other = rows[0], rows[1]
+    coming.remote_event_id = "e1"
+    other.remote_event_id = "e2"
+    other.day = TODAY - timedelta(days=1)  # already past: stays as history
+    data = await call(ctx, "generate_training_plan", **args)
+    assert data["removed_from_watch"] == 1
+    assert removed == [coming]
+    assert other.remote_event_id == "e2"
+
+
+async def test_changed_workout_leaves_the_watch_until_resent(db, settings, users):
+    a, _ = users
+    row = await add_workout(db, a)
+    row.remote_event_id, row.delivery_status = "e1", "sent"
+    removed: list[PlannedWorkout] = []
+    ctx = context(db, settings, a, withdraw=fake_withdraw(removed))
+    data = await call(ctx, "modify_planned_workout", id=str(row.id), workout=EASY)
+    assert data["removed_from_watch"] is True
+    assert removed == [row]
+    assert row.delivery_status == "pending"

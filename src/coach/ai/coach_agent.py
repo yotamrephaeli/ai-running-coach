@@ -195,7 +195,10 @@ async def _turn(
     today = datetime.now(ZoneInfo(profile.timezone)).date()
     awaiting = await _awaiting_delivery(db, user_id)
     deliverer = partial(delivery.deliver, settings, http, user) if http is not None else None
-    ctx = ToolContext(db, user_id, settings, today, awaiting, is_confirmation(text), deliverer)
+    withdrawer = partial(delivery.withdraw, settings, http, user) if http is not None else None
+    ctx = ToolContext(
+        db, user_id, settings, today, awaiting, is_confirmation(text), deliverer, withdrawer
+    )
 
     await _add_message(db, user_id, conversation_id, "user", text)
     await db.commit()
