@@ -45,7 +45,8 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-opus-5-5"
     llm_effort: Literal["low", "medium", "high"] = "medium"
-    llm_max_output_tokens: int = 4096
+    # Thinking counts toward this cap; at 4096 long plan answers ran out before any text.
+    llm_max_output_tokens: int = 16000
     llm_max_tool_rounds: int = 8
     llm_context_messages: int = 30
     llm_daily_message_limit: int = 100

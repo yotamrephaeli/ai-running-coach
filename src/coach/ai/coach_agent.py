@@ -216,9 +216,10 @@ async def _turn(
     tools = tool_definitions()
     total = Usage()
     reply = ""
+    final: FinalTurn | None = None
     try:
         for _ in range(settings.llm_max_tool_rounds):
-            final: FinalTurn | None = None
+            final = None
             async for item in llm.stream(system, messages, tools):
                 if isinstance(item, TextDelta):
                     yield Event("text", item.text)
@@ -253,8 +254,10 @@ async def _turn(
         yield Event("error", t("chat.error.llm"))
         return
 
-    if not reply.strip():  # e.g. the model acted with tools and then stopped without a word
-        reply = t("chat.error.empty")
+    if not reply.strip():  # e.g. thinking used the whole output cap before any text
+        stop = final.stop_reason if final else None
+        logger.warning("empty coach reply, stop_reason=%s", stop)
+        reply = t("chat.error.cut_off" if stop == "max_tokens" else "chat.error.empty")
         yield Event("text", reply)
     await _add_message(db, user_id, conversation_id, "assistant", reply)
     await _record_usage(db, user_id, llm.model, total)

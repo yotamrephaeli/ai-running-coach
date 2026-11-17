@@ -225,3 +225,13 @@ async def test_blank_message_in_history_is_skipped(app, db, user):
     sent = llm.calls[0]["messages"]
     assert all(block["text"] for message in sent for block in message["content"])
     assert [m["role"] for m in sent] == ["user", "user"]
+
+
+async def test_reply_cut_off_by_the_output_cap_says_so(app, db, user):
+    llm = FakeLLM(tool_turn("get_current_plan", {}), text_turn("", "max_tokens"))
+    await run(app, llm, user)
+    assert "נקטעה" in (await stored(db))[-1][1]
+
+
+def test_output_cap_leaves_room_for_thinking():
+    assert Settings.model_fields["llm_max_output_tokens"].default >= 16000
