@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -101,13 +102,16 @@ async def test_activity_page_is_linked_and_scoped(client: AsyncClient, db, tmp_p
     html = (await client.get(f"/activities/{run.id}")).text
     assert "ניתוח ריצה" in html
     assert "אין קובץ מפורט" in html  # mock runs have no FIT file
-    chat = (await client.get(f"/chat?activity={run.id}")).text
+    chat = (await client.get(f"/chat?activity={run.id}", follow_redirects=True)).text
     assert "תנתח לי את הריצה" in chat
 
     client.cookies.clear()
     await login(client, ALLOWED_B)
     assert (await client.get(f"/activities/{run.id}")).status_code == 404
-    assert "תנתח לי את הריצה" not in (await client.get(f"/chat?activity={run.id}")).text
+    assert (
+        "תנתח לי את הריצה"
+        not in (await client.get(f"/chat?activity={run.id}", follow_redirects=True)).text
+    )
 
 
 async def test_calendar_shows_the_week_with_workout_steps(client: AsyncClient, db):
@@ -293,3 +297,10 @@ async def test_site_can_be_installed_on_a_phone(client: AsyncClient):
     for icon in manifest["icons"]:
         assert (await client.get(icon["src"])).status_code == 200
     assert any(icon["purpose"] == "maskable" for icon in manifest["icons"])
+
+
+async def test_static_urls_carry_a_content_version(client: AsyncClient):
+    """A changed stylesheet gets a new URL, so phones never keep the old design."""
+    page = (await client.get("/login")).text
+    assert re.search(r'href="/static/app\.css\?v=[0-9a-f]{10}"', page)
+    assert re.search(r'src="/static/vendor/htmx\.min\.js\?v=[0-9a-f]{10}"', page)

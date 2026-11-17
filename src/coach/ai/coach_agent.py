@@ -15,7 +15,7 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from coach.ai import memory
+from coach.ai import conversations, memory
 from coach.ai.llm_client import FinalTurn, LLMClient, LLMError, TextDelta, Usage, cost_usd
 from coach.ai.safety import SAFETY_INSTRUCTION, has_red_flag, is_confirmation
 from coach.ai.tools import AWAITING_CONFIRMATION, ToolContext, execute_tool, tool_definitions
@@ -51,10 +51,13 @@ class Event:
     text: str = ""
 
 
-async def get_conversation(db: AsyncSession, user_id: uuid.UUID) -> ChatConversation:
-    repo = UserScopedRepository(db, ChatConversation, user_id)
-    rows = await repo.where(order_by=ChatConversation.created_at.desc())
-    return rows[0] if rows else await repo.add()
+async def get_conversation(
+    db: AsyncSession, user_id: uuid.UUID, conversation_id: uuid.UUID | None = None
+) -> ChatConversation | None:
+    """A given id must belong to the user; without one, the most recent conversation."""
+    if conversation_id is None:
+        return await conversations.latest_or_new(db, user_id)
+    return await conversations.get(db, user_id, conversation_id)
 
 
 async def messages_today(db: AsyncSession, user_id: uuid.UUID, tz: str) -> int:
@@ -87,6 +90,8 @@ async def _add_message(
         role=role,
         seq=seq,
         content=[{"type": "text", "text": text}],
+        # microseconds, so the newest topic sorts first even on SQLite's second-level clock
+        created_at=datetime.now(UTC),
     )
 
 
@@ -160,10 +165,12 @@ async def run_turn(
     user_id: uuid.UUID,
     text: str,
     http: httpx.AsyncClient | None = None,
+    conversation_id: uuid.UUID | None = None,
 ) -> AsyncIterator[Event]:
     """Opens its own session, because it outlives the request that started it."""
     async with sessionmaker() as db:
-        async for event in _turn(db, llm, settings, user_id, text.strip(), http):
+        turn = _turn(db, llm, settings, user_id, text.strip(), http, conversation_id)
+        async for event in turn:
             yield event
 
 
@@ -174,6 +181,7 @@ async def _turn(
     user_id: uuid.UUID,
     text: str,
     http: httpx.AsyncClient | None,
+    conversation_id: uuid.UUID | None = None,
 ) -> AsyncIterator[Event]:
     user = await db.get(User, user_id)
     if user is None or user.ai_data_consent_at is None:
@@ -190,8 +198,13 @@ async def _turn(
         yield Event("error", t("chat.error.limit"))
         return
 
-    conversation = await get_conversation(db, user_id)
+    conversation = await get_conversation(db, user_id, conversation_id)
+    if conversation is None:
+        yield Event("error", t("chat.error.no_conversation"))
+        return
     conversation_id = conversation.id
+    if not conversation.title:
+        conversation.title = conversations.title_from(text)
     today = datetime.now(ZoneInfo(profile.timezone)).date()
     awaiting = await _awaiting_delivery(db, user_id)
     deliverer = partial(delivery.deliver, settings, http, user) if http is not None else None

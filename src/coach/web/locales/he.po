@@ -96,6 +96,33 @@ msgstr "המאמן חושב..."
 msgid "chat.safety_notice"
 msgstr "אני מאמן, לא רופא. אם יש לך תסמין מדאיג, כדאי לפנות לגורם רפואי. במצב חירום: מד\"א 101."
 
+msgid "chat.conversations"
+msgstr "השיחות שלי"
+
+msgid "chat.new"
+msgstr "שיחה חדשה"
+
+msgid "chat.untitled"
+msgstr "שיחה חדשה"
+
+msgid "chat.messages_count"
+msgstr "{n} הודעות"
+
+msgid "chat.delete"
+msgstr "מחיקת השיחה"
+
+msgid "chat.delete_confirm"
+msgstr "למחוק את השיחה? ההודעות בה יימחקו. מה שהמאמן למד עליך, כמו יעדים ותוכנית, יישאר."
+
+msgid "chat.delete_yes"
+msgstr "כן, למחוק"
+
+msgid "chat.list_empty"
+msgstr "עוד אין שיחות. פתחו שיחה חדשה, נושא אחד בכל שיחה."
+
+msgid "chat.error.no_conversation"
+msgstr "השיחה לא נמצאה. פתחו שיחה חדשה."
+
 msgid "chat.error.consent"
 msgstr "כדי לשוחח עם המאמן יש לאשר שליחת נתונים."
 

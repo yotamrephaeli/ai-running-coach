@@ -1,0 +1,29 @@
+<div class="conv-head">
+  <h2 class="conv-heading">{{ t("chat.conversations") }}</h2>
+  <form method="post" action="/chat/new">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-sm btn-primary conv-new" type="submit"><span class="ui-icon icon-plus" aria-hidden="true"></span>{{ t("chat.new") }}</button>
+  </form>
+</div>
+{% if conversations %}
+<ul class="conv-list">
+  {% for c in conversations %}
+  <li class="conv-item{% if c.id == current %} active{% endif %}">
+    <a class="conv-link" href="/chat/{{ c.id }}"{% if c.id == current %} aria-current="page"{% endif %}>
+      <span class="conv-title" dir="auto">{{ c.title|bidi }}</span>
+      <span class="conv-meta">{{ c.day|hebrew_date }} · {{ t("chat.messages_count", n=c.messages) }}</span>
+    </a>
+    <details class="conv-delete">
+      <summary aria-label="{{ t('chat.delete') }}" title="{{ t('chat.delete') }}"><span class="ui-icon icon-trash" aria-hidden="true"></span></summary>
+      <form method="post" action="/chat/{{ c.id }}/delete">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <p>{{ t("chat.delete_confirm") }}</p>
+        <button class="btn btn-sm btn-danger" type="submit">{{ t("chat.delete_yes") }}</button>
+      </form>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="conv-empty">{{ t("chat.list_empty") }}</p>
+{% endif %}
