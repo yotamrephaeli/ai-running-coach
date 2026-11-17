@@ -164,3 +164,15 @@ def test_production_logs_are_json_without_exception_messages():
     assert entry["message"] == "failed job"
     assert entry["exception"] == "ValueError"
     assert "private-text" not in line
+
+
+def test_production_compose_exposes_only_caddy():
+    from pathlib import Path
+
+    text = (Path(__file__).parents[1] / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    app_block = text.split("  app:")[1].split("\n  worker:")[0]
+    assert "ports: !reset []" in app_block
+    assert 'FORWARDED_ALLOW_IPS: "*"' in app_block  # safe only because app has no ports
+    caddy = (Path(__file__).parents[1] / "deploy/Caddyfile").read_text(encoding="utf-8")
+    assert "reverse_proxy app:8000" in caddy
+    assert "flush_interval -1" in caddy  # the chat streams

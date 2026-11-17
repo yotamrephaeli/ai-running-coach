@@ -69,4 +69,6 @@ The Personal API is for your own data only, so only that one account can use it.
 
 ## Deployment
 
-Documented in Phase 6. Target to be decided; the stack stays container-portable.
+Any Linux VPS with Docker. `docker-compose.prod.yml` adds Caddy, which is the only public service and obtains HTTPS certificates itself; the app, Postgres and Redis stay internal. The step-by-step guide (Hebrew) is [docs/deploy-he.md](docs/deploy-he.md), including Google redirect setup, nightly backups (`scripts/backup.sh`), updates and pgAdmin over an SSH tunnel.
+
+With `APP_ENV=prod` the app refuses to start unless `COOKIE_SECURE=true` and `PUBLIC_BASE_URL` is an `https://` address.

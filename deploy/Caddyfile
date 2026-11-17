@@ -1,0 +1,16 @@
+# Caddy gets and renews the HTTPS certificate for {$DOMAIN} automatically.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Forms and chat messages are small; anything larger is not ours.
+	request_body {
+		max_size 1MB
+	}
+
+	reverse_proxy app:8000 {
+		# The coach's reply streams word by word; send each piece at once.
+		flush_interval -1
+	}
+
+	header -Server
+}
