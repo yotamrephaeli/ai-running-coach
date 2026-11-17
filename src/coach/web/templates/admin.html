@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t("admin.title") }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t("admin.title") }}</h1>
+<p class="muted">{{ t("admin.privacy_note") }}</p>
+
+<section class="stat-grid">
+  <div class="stat"><div class="stat-label">{{ t("admin.users") }}</div><div class="stat-value">{{ summary.total_users|ltr }}</div></div>
+  <div class="stat"><div class="stat-label">{{ t("admin.active_week") }}</div><div class="stat-value">{{ summary.active_recently|ltr }}</div></div>
+  <div class="stat"><div class="stat-label">{{ t("admin.messages_week") }}</div><div class="stat-value">{{ summary.messages_recent|ltr }}</div></div>
+  <div class="stat"><div class="stat-label">{{ t("admin.cost_month") }}</div><div class="stat-value">{{ ("$%.2f"|format(summary.cost_recent))|ltr }}</div><div class="stat-sub">{{ t("admin.total") }} {{ ("$%.2f"|format(summary.cost_total))|ltr }}</div></div>
+</section>
+
+<section class="card-section">
+  <h2>{{ t("admin.registered") }}</h2>
+  {% if not summary.users %}
+  <p class="muted mb-0">{{ t("admin.empty") }}</p>
+  {% else %}
+  <div class="admin-table">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>{{ t("admin.col.user") }}</th>
+          <th>{{ t("admin.col.joined") }}</th>
+          <th>{{ t("admin.col.last_seen") }}</th>
+          <th>{{ t("admin.col.garmin") }}</th>
+          <th class="num">{{ t("admin.col.activities") }}</th>
+          <th class="num">{{ t("admin.col.messages") }}</th>
+          <th class="num">{{ t("admin.col.cost") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in summary.users %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ u.display_name }}{% if u.is_active_recently %} <span class="badge status-sent">{{ t("admin.active") }}</span>{% endif %}</div>
+            <div class="muted small" dir="ltr">{{ u.email }}</div>
+          </td>
+          <td data-label="{{ t('admin.col.joined') }}">{{ u.joined.date()|hebrew_date }}</td>
+          <td data-label="{{ t('admin.col.last_seen') }}">{{ u.last_seen.date()|hebrew_date if u.last_seen else "-" }}</td>
+          <td data-label="{{ t('admin.col.garmin') }}">
+            {% if u.garmin_status %}
+            <span class="badge {% if u.garmin_status.endswith(':active') %}status-sent{% else %}status-awaiting_confirmation{% endif %}">{{ t("admin.garmin." ~ u.garmin_status.split(":")[1]) }}</span>
+            <div class="muted small">{{ (u.last_sync.strftime("%d.%m %H:%M") if u.last_sync else "-")|ltr }}</div>
+            {% else %}<span class="muted">{{ t("admin.garmin.none") }}</span>{% endif %}
+          </td>
+          <td class="num" data-label="{{ t('admin.col.activities') }}">{{ u.activities|ltr }}</td>
+          <td class="num" data-label="{{ t('admin.col.messages') }}">{{ u.messages|ltr }}<div class="muted small">{{ t("admin.this_week", n=u.messages_recent|string)|bidi }}</div></td>
+          <td class="num" data-label="{{ t('admin.col.cost') }}">{{ ("$%.2f"|format(u.cost_recent))|ltr }}<div class="muted small">{{ t("admin.total") }} {{ ("$%.2f"|format(u.cost_total))|ltr }}</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

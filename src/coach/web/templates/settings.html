@@ -6,6 +6,7 @@
 {% if saved == "error" %}<div class="alert alert-danger">{{ t("settings.error") }}</div>{% endif %}
 
 <a class="card-section link-card" href="/connections">{{ t("nav.connections") }}</a>
+{% if is_admin %}<a class="card-section link-card" href="/admin">{{ t("admin.title") }}</a>{% endif %}
 
 <form class="card-section" method="post" action="/settings">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

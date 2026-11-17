@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     encryption_keys: SecretStr
 
     signup_allowlist: str = ""
+    admin_emails: str = ""  # empty: the Garmin personal key owner is the only admin
     session_ttl_days: int = 30
     cookie_secure: bool = True
 
@@ -49,6 +50,11 @@ class Settings(BaseSettings):
         return frozenset(
             email.strip().lower() for email in self.signup_allowlist.split(",") if email.strip()
         )
+
+    @property
+    def admins(self) -> frozenset[str]:
+        listed = self.admin_emails or self.garmin_personal_user_email
+        return frozenset(e.strip().lower() for e in listed.split(",") if e.strip())
 
 
 @lru_cache

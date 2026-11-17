@@ -40,6 +40,17 @@ async def require_auth(auth: Auth | None = Depends(get_auth)) -> Auth:
     return auth
 
 
+def is_admin(request: Request, auth: Auth) -> bool:
+    return auth.user.email in request.app.state.settings.admins
+
+
+async def require_admin(request: Request, auth: Auth = Depends(require_auth)) -> Auth:
+    """Not found, rather than forbidden, so the page's existence isn't revealed."""
+    if not is_admin(request, auth):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    return auth
+
+
 async def verify_csrf(request: Request, auth: Auth | None = Depends(get_auth)) -> None:
     form = await request.form()
     submitted = request.headers.get("X-CSRF-Token") or form.get("csrf_token")

@@ -16,6 +16,7 @@ from coach.ai.llm_client import AnthropicLLMClient
 from coach.core.config import Settings, get_settings
 from coach.core.logging import configure_logging
 from coach.db.session import create_engine, create_sessionmaker
+from coach.web.admin import router as admin_router
 from coach.web.chat import router as chat_router
 from coach.web.pages import router as pages_router
 from coach.web.routes import router
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router)
     app.include_router(pages_router)
     app.include_router(chat_router)
+    app.include_router(admin_router)
 
     @app.middleware("http")
     async def security_headers(
