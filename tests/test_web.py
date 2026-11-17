@@ -30,7 +30,7 @@ DYNAMIC_KEYS = {
     "month.": [str(m) for m in range(1, 13)],
     "admin.garmin.": ["active", "needs_reauth"],
 }
-NOT_HEBREW = {"step.repeat"}  # only a count, a symbol and the steps
+NOT_HEBREW = {"step.repeat", "app.name"}  # a count and symbols; the Latin brand name
 
 
 async def test_pages_are_hebrew_rtl(client: AsyncClient):

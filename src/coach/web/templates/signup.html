@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ t("auth.signup.title") }}{% endblock %}
+{% block topbar_brand %}<span></span>{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-hero">
+    {% with size="lg" %}{% include "_logo.html" %}{% endwith %}
     <h1>{{ t("auth.hero.title") }}</h1>
     <p>{{ t("auth.hero.sub") }}</p>
   </div>

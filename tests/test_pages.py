@@ -38,11 +38,11 @@ async def test_pages_need_login(client: AsyncClient, path):
 
 
 @pytest.mark.parametrize("path", PAGES)
-async def test_pages_render_in_hebrew_light_theme(client: AsyncClient, path):
+async def test_pages_render_in_the_dark_brand_theme(client: AsyncClient, path):
     await login(client)
     response = await client.get(path)
     assert response.status_code == 200
-    assert 'data-bs-theme="light"' in response.text
+    assert 'data-bs-theme="dark"' in response.text
     assert 'class="tabbar"' in response.text
 
 
@@ -267,3 +267,14 @@ async def test_sync_now_survives_redis_being_down(app, client: AsyncClient, db):
     app.state.enqueue = broken
     response = await client.post("/connections/sync", data={"csrf_token": token})
     assert "sync=failed" in response.headers["location"]
+
+
+async def test_logo_and_favicon(client: AsyncClient):
+    login_page = (await client.get("/login")).text
+    assert 'class="logo logo-lg"' in login_page
+    assert 'aria-label="YouRun"' in login_page
+    assert login_page.count('aria-label="YouRun"') == 1  # the top bar hides its copy on sign-in
+    await login(client)
+    assert 'class="logo"' in (await client.get("/dashboard")).text
+    favicon = await client.get("/static/favicon.svg")
+    assert favicon.status_code == 200

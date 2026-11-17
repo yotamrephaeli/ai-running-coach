@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "app.name"
-msgstr "מאמן ריצה AI"
+msgstr "YouRun"
 
 msgid "nav.dashboard"
 msgstr "דשבורד"
