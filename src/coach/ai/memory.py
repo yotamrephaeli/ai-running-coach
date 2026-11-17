@@ -31,8 +31,11 @@ async def conversation_messages(
 
 
 def to_api_messages(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
-    """The first message must be from the user, so a cut-off reply is dropped."""
-    rows = list(messages)
+    """The first message must be from the user, so a cut-off reply is dropped.
+
+    The API rejects empty text blocks, so a blank message would break every later turn.
+    """
+    rows = [m for m in messages if message_text(m).strip()]
     while rows and rows[0].role != "user":
         rows.pop(0)
     return [{"role": m.role, "content": m.content} for m in rows]

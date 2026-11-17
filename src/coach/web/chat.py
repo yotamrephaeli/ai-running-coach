@@ -33,7 +33,8 @@ async def chat_page(
     conversation = await coach_agent.get_conversation(db, auth.user.id)
     await db.commit()
     rows = await memory.conversation_messages(db, auth.user.id, conversation.id)
-    messages = [{"role": row.role, "text": memory.message_text(row)} for row in rows]
+    texts = [(row.role, memory.message_text(row)) for row in rows]
+    messages = [{"role": role, "text": text} for role, text in texts if text.strip()]
     draft = ""
     if activity is not None:
         run = await UserScopedRepository(db, Activity, auth.user.id).get(activity)
