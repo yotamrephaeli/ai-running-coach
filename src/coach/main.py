@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
-    configure_logging(settings.log_level)
+    configure_logging(settings.log_level, json_lines=settings.app_env == "prod")
     engine = create_engine(settings)
     http = httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS)
     queue: list[ArqRedis] = []

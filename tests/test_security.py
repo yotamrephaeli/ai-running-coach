@@ -145,3 +145,22 @@ async def test_sync_now_waits_a_minute_between_presses(app, client: AsyncClient,
     assert first.headers["location"].endswith("sync=queued")
     assert second.headers["location"].endswith("sync=wait")
     assert queued == ["sync_garmin_user"]
+
+
+def test_production_logs_are_json_without_exception_messages():
+    import json as jsonlib
+    import sys
+
+    from coach.core.logging import JsonFormatter
+
+    try:
+        raise ValueError("private-text")
+    except ValueError:
+        record = logging.LogRecord(
+            "coach.x", logging.ERROR, __file__, 1, "failed %s", ("job",), sys.exc_info()
+        )
+    line = JsonFormatter().format(record)
+    entry = jsonlib.loads(line)
+    assert entry["message"] == "failed job"
+    assert entry["exception"] == "ValueError"
+    assert "private-text" not in line

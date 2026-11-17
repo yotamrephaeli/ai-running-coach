@@ -27,7 +27,7 @@ HTTP_TIMEOUT_SECONDS = 30
 
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
-    configure_logging(settings.log_level)
+    configure_logging(settings.log_level, json_lines=settings.app_env == "prod")
     ctx["settings"] = settings
     ctx["engine"] = create_engine(settings)
     ctx["sessionmaker"] = create_sessionmaker(ctx["engine"])
