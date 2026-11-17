@@ -5,6 +5,7 @@ from pathlib import Path
 from httpx import AsyncClient
 
 from coach.web import i18n
+from coach.web.routes import PRIVACY_SECTIONS
 from coach.web.templating import ltr
 
 TEMPLATES = Path(i18n.__file__).parent / "templates"
@@ -24,11 +25,16 @@ DYNAMIC_KEYS = {
         "intervals_auth_failed",
         "intervals_unavailable",
     ],
-    "connections.sync.": ["queued", "failed", "none"],
+    "connections.sync.": ["queued", "failed", "none", "wait"],
     "connections.state.": ["active", "needs_reauth"],
     "workout.": ["easy", "long", "tempo", "intervals", "race"],
     "month.": [str(m) for m in range(1, 13)],
     "admin.garmin.": ["active", "needs_reauth"],
+    "privacy.": [
+        f"{section}.{part}"
+        for section, count in PRIVACY_SECTIONS
+        for part in ["title", *map(str, range(1, count + 1))]
+    ],
 }
 NOT_HEBREW = {"step.repeat", "app.name"}  # a count and symbols; the Latin brand name
 

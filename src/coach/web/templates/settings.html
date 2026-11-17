@@ -4,6 +4,7 @@
 <h1 class="page-title">{{ t("settings.title") }}</h1>
 {% if saved == "ok" %}<div class="alert alert-success">{{ t("settings.saved") }}</div>{% endif %}
 {% if saved == "error" %}<div class="alert alert-danger">{{ t("settings.error") }}</div>{% endif %}
+{% if saved == "delete_mismatch" %}<div class="alert alert-danger">{{ t("account.delete.mismatch") }}</div>{% endif %}
 
 <a class="card-section link-card" href="/connections">{{ t("nav.connections") }}</a>
 {% if is_admin %}<a class="card-section link-card" href="/admin">{{ t("admin.title") }}</a>{% endif %}
@@ -52,4 +53,20 @@
   </div>
   <button class="btn btn-primary w-100" type="submit">{{ t("settings.save") }}</button>
 </form>
+
+<section class="card-section" aria-labelledby="your-data">
+  <h2 id="your-data">{{ t("account.title") }}</h2>
+  <p class="muted">{{ t("account.intro") }} <a href="/privacy">{{ t("privacy.link") }}</a></p>
+  <a class="btn btn-outline-primary w-100 mb-3" href="/settings/export" download>{{ t("account.export") }}</a>
+  <details class="danger-zone" id="delete">
+    <summary>{{ t("account.delete.title") }}</summary>
+    <form method="post" action="/settings/delete">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <p>{{ t("account.delete.explain") }}</p>
+      <label class="form-label" for="confirm_email">{{ t("account.delete.type_email") }}</label>
+      <input class="form-control mb-2" id="confirm_email" name="confirm_email" type="email" dir="ltr" autocomplete="off" required>
+      <button class="btn btn-danger w-100" type="submit">{{ t("account.delete.submit") }}</button>
+    </form>
+  </details>
+</section>
 {% endblock %}

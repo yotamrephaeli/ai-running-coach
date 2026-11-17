@@ -29,7 +29,9 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - Passwords: argon2. Encryption at rest: `MultiFernet`, first key encrypts.
 - Registration is invite-only through `SIGNUP_ALLOWLIST`.
 - Jobs: ARQ via `coach.workers.queue.enqueue`, so the backend can be swapped. ARQ's maintenance status has not been verified.
-- Deployment target: decided in Phase 6; stay container-portable.
+- Deployment: any Linux VPS, `docker-compose.prod.yml` + Caddy (`deploy/Caddyfile`), guide in `docs/deploy-he.md`. Only Caddy is public; Postgres stays on the server's 127.0.0.1 for an SSH tunnel.
+- Production (`APP_ENV=prod`) refuses to start without secure cookies and an https `PUBLIC_BASE_URL`, and logs JSON lines.
+- Static CSS/JS go through `asset()` in templates, which adds a content hash so browsers never keep an old version.
 
 ## Domain logic
 - `physiology.py`: VDOT uses the Daniels-Gilbert formulas; tests check against Daniels' tables. HR zones: Karvonen and Friel LTHR. Load: Banister TRIMP and rolling 7/28-day ACWR.
@@ -49,6 +51,11 @@ Multi-user running coach. All user-facing text is Hebrew (RTL). The plan lives i
 - `.env.example` lists every variable. Keep it current.
 - Do not log prompts, tool payloads or health data in plaintext.
 - Athlete data reaches the LLM provider only after recorded consent (`users.ai_data_consent_at`).
+- Never run `docker compose config`: it expands `env_file` and prints secrets.
+- Sign-in, sign-up and sync are rate limited in `core/ratelimit.py` (in memory: one app process). Move it to Redis before running more than one.
+- Unhandled errors log only type, route and stack frames, never the message.
+- `services/account.py` exports and deletes every table with a `user_id`. A new user table must be added to the list in `tests/test_account.py`, and secrets go in `SKIPPED_TABLES`/`SKIPPED_COLUMNS`.
+- `/privacy` describes exactly what is stored and shared. Change it with any new data or third party.
 
 ## Garmin rules
 - No unofficial libraries (garth, python-garminconnect, scraping, headless login).
