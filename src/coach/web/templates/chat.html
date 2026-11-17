@@ -1,19 +1,35 @@
 {% extends "base.html" %}
-{% block title %}{{ t("chat.title") }}{% endblock %}
+{% block title %}{{ conversation.title or t("chat.title") }}{% endblock %}
 {% block main_class %}chat-page{% endblock %}
 {% block content %}
-<div id="chat-log" class="chat-log" aria-live="polite" data-thinking="{{ t('chat.thinking') }}" data-error="{{ t('chat.error.llm') }}">
-  {% if not messages %}
-  <div class="bubble bubble-assistant" dir="auto">{{ t("chat.welcome", name=user.display_name)|bidi }}</div>
-  {% endif %}
-  {% for message in messages %}
-  <div class="bubble bubble-{{ message.role }}" dir="auto">{{ message.text|bidi }}</div>
-  {% endfor %}
+<div class="chat-shell">
+  <aside class="chat-aside" aria-label="{{ t('chat.conversations') }}">
+    {% include "_chat_list.html" %}
+  </aside>
+  <section class="chat-main">
+    <header class="chat-head">
+      <a class="btn btn-sm btn-outline-secondary chat-list-btn" href="/chat/conversations"><span class="ui-icon icon-list" aria-hidden="true"></span>{{ t("chat.conversations") }}</a>
+      <h1 class="chat-title" dir="auto">{{ (conversation.title or t("chat.untitled"))|bidi }}</h1>
+      <form class="chat-new-form" method="post" action="/chat/new">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-sm btn-primary" type="submit" aria-label="{{ t('chat.new') }}"><span class="ui-icon icon-plus" aria-hidden="true"></span><span class="chat-new-label">{{ t("chat.new") }}</span></button>
+      </form>
+    </header>
+    <div id="chat-log" class="chat-log" aria-live="polite" data-thinking="{{ t('chat.thinking') }}" data-error="{{ t('chat.error.llm') }}">
+      {% if not messages %}
+      <div class="bubble bubble-assistant" dir="auto">{{ t("chat.welcome", name=user.display_name)|bidi }}</div>
+      {% endif %}
+      {% for message in messages %}
+      <div class="bubble bubble-{{ message.role }}" dir="auto">{{ message.text|bidi }}</div>
+      {% endfor %}
+    </div>
+    <form id="chat-form" class="chat-form" method="post" action="/chat/messages">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="conversation_id" value="{{ conversation.id }}">
+      <textarea id="chat-input" class="form-control" name="text" rows="1" dir="auto" maxlength="4000" aria-label="{{ t('chat.placeholder') }}" placeholder="{{ t('chat.placeholder') }}" required>{{ draft }}</textarea>
+      <button class="btn btn-primary" type="submit">{{ t("chat.send") }}</button>
+    </form>
+  </section>
 </div>
-<form id="chat-form" class="chat-form" method="post" action="/chat/messages">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <textarea id="chat-input" class="form-control" name="text" rows="1" dir="auto" maxlength="4000" aria-label="{{ t('chat.placeholder') }}" placeholder="{{ t('chat.placeholder') }}" required>{{ draft }}</textarea>
-  <button class="btn btn-primary" type="submit">{{ t("chat.send") }}</button>
-</form>
-<script src="/static/chat.js" defer></script>
+<script src="{{ asset('chat.js') }}" defer></script>
 {% endblock %}

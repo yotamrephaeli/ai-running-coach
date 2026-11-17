@@ -987,6 +987,197 @@ a.activity:hover {
   display: block;
 }
 
+/* Conversations by topic: a page of its own on phones, a side list on desktop */
+
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  background: currentcolor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-plus { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'/%3E%3C/svg%3E"); }
+.icon-list { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9z'/%3E%3C/svg%3E"); }
+.icon-trash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z'/%3E%3C/svg%3E"); }
+
+.btn .ui-icon {
+  margin-inline-end: 0.35em;
+}
+
+.chat-shell {
+  display: flex;
+  flex: 1;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.chat-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-aside {
+  display: none;
+}
+
+.chat-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding-block-end: 0.6rem;
+  margin-block-end: 0.5rem;
+  border-block-end: 1px solid var(--bs-border-color);
+}
+
+.chat-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-list-btn {
+  flex: none;
+}
+
+.chat-new-label {
+  display: none;
+}
+
+.chat-new-form .btn .ui-icon {
+  margin: 0;
+}
+
+@media (min-width: 576px) {
+  .chat-new-label {
+    display: inline;
+  }
+
+  .chat-new-form .btn .ui-icon {
+    margin-inline-end: 0.35em;
+  }
+}
+
+.conv-page {
+  max-width: 760px;
+}
+
+.conv-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 0.75rem;
+}
+
+.conv-heading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.conv-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.conv-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-block-end: 1px solid var(--bs-border-color);
+}
+
+.conv-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.7rem 0.6rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.conv-link:hover {
+  background: var(--surface-2);
+}
+
+.conv-item.active .conv-link {
+  background: var(--accent-soft);
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+.conv-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-meta,
+.conv-empty {
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}
+
+.conv-delete summary {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--bs-secondary-color);
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.conv-delete summary::-webkit-details-marker {
+  display: none;
+}
+
+.conv-delete summary:hover,
+.conv-delete[open] summary {
+  color: #f87171;
+  background: rgb(248 113 113 / 12%);
+}
+
+.conv-delete {
+  position: relative;
+}
+
+/* a small confirm card under the trash icon */
+.conv-delete form {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 5;
+  width: min(18rem, 80vw);
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  background: var(--surface-3);
+  border: 1px solid rgb(248 113 113 / 45%);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.conv-delete p {
+  margin-block-end: 0.5rem;
+}
+
+
 /* Desktop: navigation becomes a side rail, content keeps a readable width. */
 @media (min-width: 992px) {
   :root {
@@ -1052,7 +1243,22 @@ a.activity:hover {
   }
 
   .chat-page {
+    max-width: 1100px;
     height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top));
+  }
+
+  .chat-aside {
+    display: block;
+    flex: none;
+    width: 270px;
+    overflow-y: auto;
+    padding-inline-end: 1rem;
+    border-inline-end: 1px solid var(--bs-border-color);
+  }
+
+  .chat-list-btn,
+  .chat-new-form {
+    display: none;
   }
 
   .auth-card {

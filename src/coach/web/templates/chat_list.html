@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ t("chat.conversations") }}{% endblock %}
+{% block content %}
+<div class="conv-page">
+  {% include "_chat_list.html" %}
+</div>
+{% endblock %}

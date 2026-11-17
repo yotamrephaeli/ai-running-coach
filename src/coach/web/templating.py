@@ -1,5 +1,7 @@
 """Jinja environment and the page render helper."""
 
+import hashlib
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,17 @@ from coach.web.deps import ANON_CSRF_COOKIE, Auth
 from coach.web.i18n import format_day, t
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+@lru_cache
+def asset(path: str) -> str:
+    """A static URL that changes with the file, so browsers never keep an old style or script."""
+    digest = hashlib.sha256((STATIC_DIR / path).read_bytes()).hexdigest()[:10]
+    return f"/static/{path}?v={digest}"
+
+
+templates.env.globals["asset"] = asset
 templates.env.globals["t"] = t
 templates.env.filters["hebrew_date"] = format_day
 

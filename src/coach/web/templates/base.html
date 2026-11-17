@@ -13,9 +13,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="YouRun">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="/static/vendor/bootstrap.rtl.min.css">
-  <link rel="stylesheet" href="/static/app.css">
-  <script src="/static/vendor/htmx.min.js" defer></script>
+  <link rel="stylesheet" href="{{ asset('vendor/bootstrap.rtl.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('app.css') }}">
+  <script src="{{ asset('vendor/htmx.min.js') }}" defer></script>
 </head>
 <body class="{% if user %}has-tabs{% endif %}" hx-headers='{{ {"X-CSRF-Token": csrf_token}|tojson }}'>
   <nav class="topbar">
