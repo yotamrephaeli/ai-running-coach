@@ -125,6 +125,9 @@ async def test_delete_removes_everything_and_signs_out(app, client: AsyncClient,
     me = await user_by(db, ALLOWED_A)
     run = await seed(db, app.state.settings, me)
     fit = run.fit_path
+    folder = app.state.settings.fit_storage_dir / str(me.id)
+    folder.mkdir()
+    (folder / "orphan.fit").write_bytes(b"FIT")  # left by a sync that was cut off
     plan = await UserScopedRepository(db, TrainingPlan, me.id).add(
         start_date=date.today(), end_date=date.today() + timedelta(days=30)
     )
@@ -146,6 +149,7 @@ async def test_delete_removes_everything_and_signs_out(app, client: AsyncClient,
         assert count == 0, table.name
     assert await db.get(User, my_id) is None
     assert not __import__("pathlib").Path(fit).exists()
+    assert not folder.exists()
     assert (await db.scalar(select(func.count()).select_from(User))) == 1  # B is untouched
 
     page = await client.get("/login?deleted=1")

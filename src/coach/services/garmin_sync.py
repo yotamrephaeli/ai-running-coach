@@ -3,7 +3,8 @@
 import json
 import logging
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from collections.abc import Iterator
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import httpx
@@ -28,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 INITIAL_SYNC_DAYS = 56
 OVERLAP_DAYS = 2  # Garmin can update recent days after they end
+CHUNK_DAYS = 7  # progress is saved after each chunk; must stay above OVERLAP_DAYS
 KEY_WARNING_DAYS = 7
 
 
@@ -108,6 +110,14 @@ def sync_window(connection: GarminConnection, today: date) -> tuple[date, date]:
     return connection.last_sync_at.date() - timedelta(days=OVERLAP_DAYS), today
 
 
+def _chunks(start: date, end: date) -> Iterator[tuple[date, date]]:
+    first = start
+    while first <= end:
+        last = min(first + timedelta(days=CHUNK_DAYS - 1), end)
+        yield first, last
+        first = last + timedelta(days=1)
+
+
 async def _store_activity(
     repo: UserScopedRepository[Activity], provider_name: str, item: ActivityData
 ) -> Activity:
@@ -150,8 +160,13 @@ async def _store_health(repo: UserScopedRepository[DailyHealth], item: DailyHeal
 
 
 async def _store_fit(
-    provider: GarminProvider, activity: Activity, user_id: uuid.UUID, storage: Path
+    db: AsyncSession,
+    provider: GarminProvider,
+    activity: Activity,
+    user_id: uuid.UUID,
+    storage: Path,
 ) -> None:
+    """The activity must already be committed: a retry then reuses its id and file name."""
     if activity.fit_path or not activity.sport.endswith("running"):
         return
     data = await provider.download_activity_fit(activity.provider_activity_id)
@@ -162,6 +177,11 @@ async def _store_fit(
     path = folder / f"{activity.id}.fit"  # our own UUID, never Garmin's text
     path.write_bytes(data)
     activity.fit_path = str(path)
+    try:
+        await db.commit()
+    except Exception:
+        path.unlink(missing_ok=True)  # e.g. the account was deleted during the download
+        raise
 
 
 async def sync_user(
@@ -171,17 +191,27 @@ async def sync_user(
     fit_storage: Path,
     today: date,
 ) -> None:
-    """Safe to repeat: rows are matched on their natural keys, so nothing is duplicated."""
+    """Safe to repeat and to interrupt.
+
+    Rows are matched on their natural keys, so nothing is duplicated. Days are read oldest
+    first in chunks, and `last_sync_at` moves forward after each one, so a run that is cut
+    off continues from there instead of starting over.
+    """
     user_id = connection.user_id
     start, end = sync_window(connection, today)
     activities = UserScopedRepository(db, Activity, user_id)
     health = UserScopedRepository(db, DailyHealth, user_id)
     try:
-        for activity_data in await provider.fetch_activities(start, end):
-            activity = await _store_activity(activities, provider.name, activity_data)
-            await _store_fit(provider, activity, user_id, fit_storage)
-        for health_data in await provider.fetch_daily_health(start, end):
-            await _store_health(health, health_data)
+        for first, last in _chunks(start, end):
+            for activity_data in await provider.fetch_activities(first, last):
+                activity = await _store_activity(activities, provider.name, activity_data)
+                await db.commit()
+                await _store_fit(db, provider, activity, user_id, fit_storage)
+            for health_data in await provider.fetch_daily_health(first, last):
+                await _store_health(health, health_data)
+            if last < end:
+                connection.last_sync_at = datetime.combine(last, time.min, tzinfo=UTC)
+            await db.commit()
     except GarminAuthError:
         logger.warning("Garmin auth failed for user %s", user_id)
         connection.status = "needs_reauth"

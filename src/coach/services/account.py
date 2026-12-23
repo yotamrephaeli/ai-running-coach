@@ -7,6 +7,7 @@ A test fails if a table is added that this module doesn't know how to treat.
 import io
 import json
 import logging
+import shutil
 import uuid
 import zipfile
 from datetime import date, datetime
@@ -99,6 +100,7 @@ async def delete_account(
             await delivery.withdraw(settings, http, user, row)  # best effort; logs failures
     activities = await db.scalars(select(Activity).where(Activity.user_id == user.id))
     files = [_stored_file(settings, a.fit_path) for a in activities]
+    folder = settings.fit_storage_dir / str(user.id)
     # Explicit, child tables first, so SQLite and Postgres behave the same.
     for table in user_tables():
         await db.execute(delete(table).where(table.c.user_id == user.id))
@@ -109,4 +111,9 @@ async def delete_account(
         if path is not None:
             path.unlink(missing_ok=True)
             removed += 1
+    # The whole folder, so a file left by an interrupted sync goes too.
+    if folder.is_dir():
+        shutil.rmtree(folder, ignore_errors=True)
+        if folder.exists():
+            logger.error("could not remove the stored files of a deleted account")
     logger.info("account deleted with %d stored files", removed)

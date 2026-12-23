@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -157,6 +158,87 @@ async def test_outage_leaves_connection_retryable(db: AsyncSession, tmp_path: Pa
         await sync.sync_user(db, failing, connection, tmp_path, TODAY)
     assert connection.status == "active"
     assert connection.last_sync_at is None
+
+
+class InterruptedProvider(FitProvider):
+    """Stops like a job timeout does, either on a FIT download or on the third chunk."""
+
+    def __init__(self, on_download: bool = False) -> None:
+        super().__init__()
+        self.on_download = on_download
+        self.interrupt = True
+        self.ranges: list[tuple[date, date]] = []
+
+    async def fetch_activities(self, start, end):
+        self.ranges.append((start, end))
+        if self.on_download:
+            return await super().fetch_activities(start, end)
+        return []
+
+    async def fetch_daily_health(self, start, end):
+        if self.interrupt and len(self.ranges) == 3:
+            raise asyncio.CancelledError
+        return await MockGarminProvider.fetch_daily_health(self, start, end)
+
+    async def download_activity_fit(self, activity_id):
+        if self.interrupt:
+            raise asyncio.CancelledError
+        return await super().download_activity_fit(activity_id)
+
+
+async def test_interrupted_first_sync_continues_where_it_stopped(db: AsyncSession, tmp_path: Path):
+    user = await make_user(db, "a@example.com")
+    connection = await connect(db, user)
+    provider = InterruptedProvider()
+    with pytest.raises(asyncio.CancelledError):
+        await sync.sync_user(db, provider, connection, tmp_path, TODAY)
+    await db.rollback()  # what closing the worker's session does
+    await db.refresh(connection)
+    assert await count(db, DailyHealth, user) == 2 * sync.CHUNK_DAYS
+    done_until = provider.ranges[1][1]
+    assert connection.last_sync_at.date() == done_until
+
+    provider.interrupt = False
+    provider.ranges.clear()
+    await sync.sync_user(db, provider, connection, tmp_path, TODAY)
+    assert provider.ranges[0][0] == done_until - timedelta(days=sync.OVERLAP_DAYS)
+    assert provider.ranges[-1][1] == TODAY
+    assert await count(db, DailyHealth, user) == sync.INITIAL_SYNC_DAYS + 1
+
+
+async def test_interrupted_download_keeps_the_run_and_leaves_one_file(
+    db: AsyncSession, tmp_path: Path
+):
+    user = await make_user(db, "a@example.com")
+    connection = await connect(db, user)
+    provider = InterruptedProvider(on_download=True)
+    with pytest.raises(asyncio.CancelledError):
+        await sync.sync_user(db, provider, connection, tmp_path, TODAY)
+    await db.rollback()
+    await db.refresh(connection)
+    kept = (await db.scalars(select(Activity))).one().id
+    provider.interrupt = False
+    await sync.sync_user(db, provider, connection, tmp_path, TODAY)
+    files = list((tmp_path / str(user.id)).iterdir())
+    assert [f.name for f in files] == [f"{kept}.fit"]
+
+
+async def test_file_is_removed_when_its_row_cannot_be_saved(
+    db: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    user = await make_user(db, "a@example.com")
+    connection = await connect(db, user)
+    real_commit = db.commit
+
+    async def commit():
+        if any(tmp_path.rglob("*.fit")):
+            raise RuntimeError("row is gone")
+        await real_commit()
+
+    monkeypatch.setattr(db, "commit", commit)
+    with pytest.raises(RuntimeError):
+        await sync.sync_user(db, FitProvider(), connection, tmp_path, TODAY)
+    assert not list(tmp_path.rglob("*.fit"))
 
 
 async def test_token_is_encrypted_at_rest(db: AsyncSession):
