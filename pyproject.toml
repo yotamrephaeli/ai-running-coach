@@ -2,6 +2,7 @@
 name = "ai-running-coach"
 version = "0.1.0"
 description = "Hebrew AI running coach with Garmin integration"
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
