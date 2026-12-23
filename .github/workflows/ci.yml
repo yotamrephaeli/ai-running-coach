@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run by hand to scan the whole history, e.g. before making the repo public.
+  workflow_dispatch:
 
 permissions:
   contents: read
